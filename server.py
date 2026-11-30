@@ -886,6 +886,10 @@ class Handler(BaseHTTPRequestHandler):
                     from mailing_personalize_api import handle as _personalize
                     status,data=_personalize(self.command,self.path,payload,resolver=store.get,settings_path=store.path/'ai-settings.json')
                     return self.reply(status,data)
+                if self.path=='/api/mailings/ai-settings':
+                    from ai_settings_api import handle as _ai_settings
+                    status,data=_ai_settings(self.command,self.path,self.body() if write else None,settings_path=store.path/'ai-settings.json')
+                    return self.reply(status,data)
                 status,data=self.server.mailings_api.handle(self.command,self.path,payload)
                 return self.reply(status,data)
             if self.path in ('/api/messages/history','/api/messages/history/import'):
