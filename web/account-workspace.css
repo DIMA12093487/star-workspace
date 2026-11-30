@@ -1,0 +1,96 @@
+/* Scoped liquid-glass account cards; no shared page/sidebar overrides. */
+.account-workspace{min-width:0;color:var(--text);font-family:inherit;box-sizing:border-box}
+.account-workspace *{box-sizing:border-box}
+.account-workspace .aw-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+.account-workspace .aw-heading h2{font-size:23px;font-weight:500;letter-spacing:-.6px;margin:0}
+.account-workspace .aw-list{display:flex;flex-direction:column;gap:16px;align-items:stretch}
+.account-workspace .aw-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.account-workspace .aw-title h2{margin:0;flex:1 1 160px}
+.account-workspace .aw-details{flex:1}
+.account-workspace .aw-title .aw-edit{color:var(--muted);background:transparent;padding:8px 12px}
+.account-workspace .aw-label-form{margin:12px 0;max-width:520px}
+.account-workspace .aw-label-form label{grid-column:1/-1}
+.account-workspace .aw-card{position:relative;min-width:0;padding:24px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,#ffffff07,transparent 65%),var(--panel);box-shadow:inset 0 1px 0 #ffffff08,0 12px 28px #0002;backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.account-workspace .aw-identity{display:flex;gap:13px;align-items:center;position:relative;min-height:52px}
+.account-workspace .aw-initials,.account-workspace .aw-avatar{width:52px;height:52px;flex:0 0 52px;border-radius:18px;display:grid;place-items:center;font-size:18px;font-weight:600;background:var(--accent-soft);color:var(--amber);object-fit:cover}
+.account-workspace .aw-avatar+.aw-initials{display:none}
+.account-workspace .aw-details{min-width:0;overflow-wrap:anywhere}
+.account-workspace .aw-details h2{margin:0 0 5px;font-size:17px;font-weight:600;line-height:1.35}
+.account-workspace .aw-details p{margin:3px 0;font-size:13px;color:var(--muted)}
+.account-workspace .aw-phase{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:20px 0 15px}
+.account-workspace .aw-phase:before{content:'';width:7px;height:7px;border-radius:50%;background:#a5b2c7;flex-shrink:0}
+.account-workspace [data-phase=connected] .aw-phase:before{background:#329b76;box-shadow:0 0 0 4px #329b7612}
+.account-workspace [data-phase=starting] .aw-phase:before,.account-workspace [data-phase=qr_ready] .aw-phase:before{background:#5a89d8}
+.account-workspace .aw-actions{display:flex;gap:9px;flex-wrap:wrap}
+.account-workspace :is(.aw-card,.aw-heading) button{font:inherit;font-size:13px;font-weight:550;cursor:pointer;min-height:44px;padding:10px 16px;max-width:100%;border-radius:13px;border:1px solid #ffffff20;background:#ffffff08;color:var(--text);transition:background .15s,box-shadow .15s}
+.account-workspace :is(.aw-card,.aw-heading) button:hover:not(:disabled){background:#ffffff10;box-shadow:0 3px 12px #4274bd14}
+.account-workspace :is(.aw-card,.aw-heading) button:is(.aw-primary,[type=submit]){background:var(--amber);border-color:var(--amber);color:#160b10}
+.account-workspace button:disabled{opacity:.48;cursor:default}
+.account-workspace :is(button,input,select):focus-visible{outline:3px solid #85b2f1;outline-offset:3px}
+.account-workspace .aw-qr{display:block;width:230px;max-width:100%;height:auto;aspect-ratio:1;padding:10px;margin:20px auto 0;background:white;border-radius:16px;object-fit:contain}
+.account-workspace .aw-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:16px}
+.account-workspace .aw-form label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:12px}
+.account-workspace .aw-form input,.account-workspace .aw-form select{width:100%;min-width:0;min-height:44px;border-radius:11px;border:1px solid #ffffff20;background:#0d111536;padding:10px;color:var(--text);font:inherit;font-size:14px}
+.account-workspace .aw-form label:has(input[type=password]),.account-workspace .aw-form label:has(input[type=email]),.account-workspace .aw-form button{grid-column:1/-1}
+.account-workspace .aw-form button{justify-self:start}
+.account-workspace .aw-advanced{grid-column:1/-1;min-width:0;color:var(--muted);font-size:12px}
+.account-workspace .aw-advanced summary{cursor:pointer;min-height:32px;padding:8px 0}
+.account-workspace .aw-advanced[open]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.account-workspace .aw-advanced summary{grid-column:1/-1}
+body .account-workspace .aw-actions button.aw-delete{margin-inline-start:auto;color:#ff9d9d;background:transparent;border-color:#ce637d}
+body #account-connections.account-workspace .aw-actions button.aw-delete:hover:not(:disabled){color:#ffe4ec;background:#8c263f;border-color:#ce637d}
+.account-workspace .aw-error,.account-workspace .aw-notice{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.account-workspace .aw-error{color:var(--danger)}
+.account-workspace .aw-notice:empty,.account-workspace .aw-actions:empty{display:none}
+@media(max-width:480px){.account-workspace .aw-card{padding:19px;border-radius:21px}.account-workspace .aw-heading{gap:13px}.account-workspace .aw-form{grid-template-columns:minmax(0,1fr)}.account-workspace .aw-form label{grid-column:1/-1}}
+/* Email method selection: one compact row, manual fields only on demand. */
+.account-workspace .aw-email-picker{margin:20px 0;min-width:0}
+.account-workspace .aw-method-row{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.account-workspace .aw-service-label{display:flex;flex-direction:column;gap:8px;flex:1 1 220px;min-width:0;color:var(--muted);font-size:12px}
+.account-workspace .aw-service-select{width:100%;min-width:0;min-height:44px;padding:10px 12px;border:1px solid #ffffff20;border-radius:13px;background:var(--panel);color:var(--text);font:inherit;font-size:13px;color-scheme:dark}
+.account-workspace .aw-email-picker>.aw-primary{margin-top:16px}
+.account-workspace .aw-manual-choice[aria-pressed=true]{border-color:var(--amber);background:var(--accent-soft)}
+.account-workspace .aw-manual-form{padding-top:18px;border-top:1px solid var(--line)}
+.account-workspace .aw-email-picker+.aw-actions{padding-top:16px;border-top:1px solid var(--line)}
+.account-workspace .aw-readout{display:flex;gap:8px 20px;flex-wrap:wrap;font-size:12px;line-height:1.6;color:var(--muted);padding:0 0 16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
+.account-workspace [data-stale=true] .aw-phase:before{background:#d5b46f;box-shadow:none}
+.account-workspace .aw-form .aw-remember{grid-column:1/-1;flex-direction:row;align-items:center;gap:10px;min-height:44px}
+.account-workspace .aw-remember input{width:20px;min-height:20px;accent-color:var(--amber);flex:none}
+.account-workspace .aw-manual-form>.aw-notice{grid-column:1/-1;margin:0}
+.account-workspace .aw-label-form button{grid-column:auto}
+@media(max-width:480px){.account-workspace .aw-method-row{display:grid;grid-template-columns:minmax(0,1fr)}.account-workspace .aw-manual-choice{width:100%}}
+@media(prefers-reduced-motion:reduce){.account-workspace button{transition:none}}
+
+/* Sidebar disclosure only; the full account workspace keeps its own layout. */
+body #workspace-sidebar #connections-menu #connection-actions{
+ display:block;padding:0 8px;background:var(--ice-inset,var(--panel));box-shadow:none;animation:none;
+}
+#connections-menu .aw-menu-service{
+ display:grid;grid-template-columns:18px minmax(0,1fr) 76px;
+ grid-template-areas:'icon title action' '. accounts action';align-items:center;
+ column-gap:6px;row-gap:3px;padding:9px 0;min-width:0;
+}
+#connections-menu .aw-menu-service+.aw-menu-service{border-top:1px solid var(--line)}
+#connections-menu .aw-menu-service>.source-logo{grid-area:icon;width:18px;height:18px;object-fit:contain}
+#connections-menu .aw-menu-title{grid-area:title;color:var(--text);font-size:13px;line-height:18px;font-weight:650}
+#connections-menu .aw-menu-accounts{grid-area:accounts;min-width:0}
+#connections-menu .aw-menu-account{display:grid;min-width:0;gap:1px}
+#connections-menu .aw-menu-account+.aw-menu-account{margin-top:5px}
+#connections-menu .aw-menu-identity{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:11px;line-height:15px}
+#connections-menu .aw-menu-status{font-size:11px;line-height:14px;color:var(--muted);overflow-wrap:anywhere}
+#connections-menu [data-state=connected] .aw-menu-status{color:var(--success,var(--text))}
+#connections-menu [data-state=error] .aw-menu-status{color:var(--danger,var(--text))}
+#connections-menu .aw-menu-planned{grid-template-columns:18px minmax(0,1fr);grid-template-areas:'icon title' '. accounts'}
+#connections-menu .aw-menu-planned .aw-menu-title{color:var(--muted)}
+body #workspace-sidebar #connections-menu button.aw-menu-action{
+ grid-area:action;align-self:start;min-width:0;width:100%;min-height:34px;padding:4px 1px;
+ justify-content:center;text-align:center;white-space:nowrap;font-size:11px;line-height:16px;font-weight:600;
+ border:1px solid var(--line);border-radius:8px;background:var(--ice-control,var(--panel));
+ color:var(--text);box-shadow:none;animation:none;transition:none;transform:none;
+}
+body #workspace-sidebar #connections-menu button.aw-menu-action:hover{
+ border-color:var(--accent);background:var(--ice-inset,var(--panel));box-shadow:none;transform:none;
+}
+body #workspace-sidebar #connections-menu :is(summary,button.aw-menu-action):focus-visible{
+ outline:2px solid var(--accent);outline-offset:2px;box-shadow:none;
+}

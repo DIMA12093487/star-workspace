@@ -1,0 +1,34 @@
+[
+  {
+    "file": "brand-yandex.svg",
+    "url": "https://maps.yastatic.net/s3/front-maps-static/maps-front-maps/static/v57/icons/favicon/favicon.svg",
+    "bytes": 615,
+    "sha256": "63c3b536da19435db429787e243db78124e86101862f7c3bbaba7fce301639e9"
+  },
+  {
+    "file": "brand-2gis.png",
+    "url": "https://d-assets.2gis.ru/favicon.png",
+    "bytes": 2551,
+    "sha256": "06549a611714c7dce17c99d52b957baecc9fb78a9ab9e20438e3620a0fba68b1"
+  },
+  {
+    "file": "brand-avito.ico",
+    "url": "https://www.avito.ru/favicon.ico",
+    "bytes": 15406,
+    "sha256": "a851d29e8e146678ecea22764f064f93a1bf039dc9bdc538dde93aa554e1ae18"
+  },
+  {
+    "file": "brand-telegram.svg",
+    "url": "https://telegram.org/img/t_logo.svg",
+    "bytes": 1694,
+    "sha256": "85059d5e5bf7bda91ebab30664993c49867a26be6b947834aca16c846581766a"
+  },
+  {
+    "file": "brand-google.ico",
+    "url": "https://www.google.com/images/branding/product/ico/web_maps_icon_32dp.ico"
+  },
+  {
+    "file": "brand-whatsapp.svg",
+    "url": "https://static.whatsapp.net/rsrc.php/y1/r/FJbTMJqMap7.svg"
+  }
+]

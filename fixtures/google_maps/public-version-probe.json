@@ -1,0 +1,146 @@
+[
+  {
+    "url": "https://www.google.com/maps/search/%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C%20%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/?hl=ru",
+    "checked_at": "2026-11-02T18:05:18.969864+00:00",
+    "limited": true,
+    "observed": 8,
+    "places": [
+      {
+        "key": "google:15780369961028676195",
+        "google_cid": "15780369961028676195",
+        "google_feature_id": "0x46b54b203dd88d0b:0xdaff22df1f5bea63",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b54b203dd88d0b:0xdaff22df1f5bea63!8m2!3d55.7095119!4d37.6535251!16s%2Fg%2F11zk1jwl55!19sChIJC43YPSBLtUYRY-pbH98i_9o?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:10050251334745517211",
+        "google_cid": "10050251334745517211",
+        "google_feature_id": "0x46b54b33ee2a1ca5:0x8b79aa5726e6ec9b",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b54b33ee2a1ca5:0x8b79aa5726e6ec9b!8m2!3d55.7099842!4d37.6545421!16s%2Fg%2F11clt9d301!19sChIJpRwq7jNLtUYRm-zmJleqeYs?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:11822933335887247267",
+        "google_cid": "11822933335887247267",
+        "google_feature_id": "0x46b54ab1b10c0b01:0xa4137f3a78aef7a3",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b54ab1b10c0b01:0xa4137f3a78aef7a3!8m2!3d55.7474162!4d37.707049!16s%2Fg%2F12qg36qtp!19sChIJAQsMsbFKtUYRo_eueDp_E6Q?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:3753601428856974684",
+        "google_cid": "3753601428856974684",
+        "google_feature_id": "0x46b54cddb1978415:0x3417789cb36b2d5c",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b54cddb1978415:0x3417789cb36b2d5c!8m2!3d55.6701234!4d37.5522421!16s%2Fg%2F1tf46tyr!19sChIJFYSXsd1MtUYRXC1rs5x4FzQ?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:17513660159367612087",
+        "google_cid": "17513660159367612087",
+        "google_feature_id": "0x414ab5695480fe4f:0xf30d051fa40486b7",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x414ab5695480fe4f:0xf30d051fa40486b7!8m2!3d55.7293709!4d37.7341429!16s%2Fg%2F1v2yxf1h!19sChIJT_6AVGm1SkERt4YEpB8FDfM?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:15607600190000426968",
+        "google_cid": "15607600190000426968",
+        "google_feature_id": "0x414aadbaef8277b7:0xd89955ae214b6fd8",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x414aadbaef8277b7:0xd89955ae214b6fd8!8m2!3d55.568487!4d37.5640115!16s%2Fg%2F1tyt3xgr!19sChIJt3eC77qtSkER2G9LIa5Vmdg?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:80231078995534677",
+        "google_cid": "80231078995534677",
+        "google_feature_id": "0x46b549997c3074ed:0x11d09bdc379a355",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b549997c3074ed:0x11d09bdc379a355!8m2!3d55.780773!4d37.5352471!16s%2Fg%2F1td1hnr3!19sChIJ7XQwfJlJtUYRVaN5w70JHQE?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:1163828507563132028",
+        "google_cid": "1163828507563132028",
+        "google_feature_id": "0x46b552ac79fa77c1:0x1026bfdc84c6047c",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x46b552ac79fa77c1:0x1026bfdc84c6047c!8m2!3d55.6198684!4d37.5065261!16s%2Fg%2F1hd_vgtlm!19sChIJwXf6eaxStUYRfATGhNy_JhA?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      }
+    ]
+  },
+  {
+    "url": "https://www.google.com/maps/search/%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C%20%D0%B2%20%D0%B3%D0%BE%D1%80%D0%BE%D0%B4%D0%B5%20%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0%20%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D1%8F/?hl=ru",
+    "checked_at": "2026-11-02T18:05:20.921664+00:00",
+    "limited": true,
+    "observed": 6,
+    "places": [
+      {
+        "key": "google:2451582777310889515",
+        "google_cid": "2451582777310889515",
+        "google_feature_id": "0x414bad8feb5ae34f:0x2205c58c0314c62b",
+        "maps_url": "https://www.google.com/maps/place/%D0%9D%D0%B5%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B0%D1%8F-%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C.%D0%A0%D0%A4/data=!4m7!3m6!1s0x414bad8feb5ae34f:0x2205c58c0314c62b!8m2!3d55.5751469!4d39.5195925!16s%2Fg%2F11by_dsnym!19sChIJT-Na64-tS0ERK8YUA4zFBSI?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:1358715897663193787",
+        "google_cid": "1358715897663193787",
+        "google_feature_id": "0x414bb26b9a597b03:0x12db20e8fee402bb",
+        "maps_url": "https://www.google.com/maps/place/%D0%90%D0%9E+%C2%AB%D0%9C%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F+%D0%BA%D0%BE%D0%BC%D0%BF%D0%B0%D0%BD%D0%B8%D1%8F+%C2%AB%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0%C2%BB/data=!4m7!3m6!1s0x414bb26b9a597b03:0x12db20e8fee402bb!8m2!3d55.5639463!4d39.5702888!16s%2Fg%2F1tf392b3!19sChIJA3tZmmuyS0ERuwLk_ugg2xI?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:3932867603118688633",
+        "google_cid": "3932867603118688633",
+        "google_feature_id": "0x414bad8d7d8de9e5:0x36945a3f70880979",
+        "maps_url": "https://www.google.com/maps/place/%D0%A4%D0%B0%D0%B1%D1%80%D0%B8%D0%BA%D0%B0+%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D0%B8/data=!4m7!3m6!1s0x414bad8d7d8de9e5:0x36945a3f70880979!8m2!3d55.5755997!4d39.529554!16s%2Fg%2F11bzrpsqrb!19sChIJ5emNfY2tS0EReQmIcD9alDY?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:16435655414274337242",
+        "google_cid": "16435655414274337242",
+        "google_feature_id": "0x414badb3c90daa2f:0xe4172d84fa8c29da",
+        "maps_url": "https://www.google.com/maps/place/%D0%A4%D0%B0%D0%B1%D1%80%D0%B8%D0%BA%D0%B0+%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D0%B8/data=!4m7!3m6!1s0x414badb3c90daa2f:0xe4172d84fa8c29da!8m2!3d55.5758296!4d39.5238774!16s%2Fg%2F11fnj2p3dz!19sChIJL6oNybOtS0ER2imM-oQtF-Q?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:11667137346735605825",
+        "google_cid": "11667137346735605825",
+        "google_feature_id": "0x414bb374e583269b:0xa1e9ff9a09de8841",
+        "maps_url": "https://www.google.com/maps/place/%D0%9D%D0%B5%D0%B4%D0%BE%D1%80%D0%BE%D0%B3%D0%B0%D1%8F-%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C.%D0%A0%D0%A4/data=!4m7!3m6!1s0x414bb374e583269b:0xa1e9ff9a09de8841!8m2!3d55.5686384!4d39.5537973!16s%2Fg%2F11fl_7bkzp!19sChIJmyaD5XSzS0ERQYjeCZr_6aE?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:9403303034962653883",
+        "google_cid": "9403303034962653883",
+        "google_feature_id": "0x414bad8f03d8cd41:0x827f3e4a1a4d32bb",
+        "maps_url": "https://www.google.com/maps/place/%D0%92%D0%BB%D0%B0%D0%B4%D0%B8%D0%BC%D0%B8%D1%80+%D0%BC%D0%B5%D0%B1%D0%B5%D0%BB%D1%8C/data=!4m7!3m6!1s0x414bad8f03d8cd41:0x827f3e4a1a4d32bb!8m2!3d55.5750229!4d39.5227208!16s%2Fg%2F11fps4sx0r!19sChIJQc3YA4-tS0ERuzJNGko-f4I?authuser=0&hl=ru&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      }
+    ]
+  },
+  {
+    "url": "https://www.google.com/maps/search/furniture%20in%20Shatura%20Russia/?hl=en&gl=us",
+    "checked_at": "2026-11-02T18:05:22.472005+00:00",
+    "limited": false,
+    "observed": 6,
+    "places": [
+      {
+        "key": "google:1358715897663193787",
+        "google_cid": "1358715897663193787",
+        "google_feature_id": "0x414bb26b9a597b03:0x12db20e8fee402bb",
+        "maps_url": "https://www.google.com/maps/place/%D0%A8%D0%B0%D1%82%D1%83%D1%80%D0%B0/data=!4m7!3m6!1s0x414bb26b9a597b03:0x12db20e8fee402bb!8m2!3d55.5639463!4d39.5702888!16s%2Fg%2F1tf392b3!19sChIJA3tZmmuyS0ERuwLk_ugg2xI?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:2451582777310889515",
+        "google_cid": "2451582777310889515",
+        "google_feature_id": "0x414bad8feb5ae34f:0x2205c58c0314c62b",
+        "maps_url": "https://www.google.com/maps/place/Nedorogaya-Mebel%27.rf/data=!4m7!3m6!1s0x414bad8feb5ae34f:0x2205c58c0314c62b!8m2!3d55.5751469!4d39.5195925!16s%2Fg%2F11by_dsnym!19sChIJT-Na64-tS0ERK8YUA4zFBSI?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:3904058054380411840",
+        "google_cid": "3904058054380411840",
+        "google_feature_id": "0x414bad8915375f5d:0x362e001da9d8dbc0",
+        "maps_url": "https://www.google.com/maps/place/Hobby+Mebel/data=!4m7!3m6!1s0x414bad8915375f5d:0x362e001da9d8dbc0!8m2!3d55.5605652!4d39.521705!16s%2Fg%2F11csqh1dqq!19sChIJXV83FYmtS0ERwNvYqR0ALjY?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:3886417028701190317",
+        "google_cid": "3886417028701190317",
+        "google_feature_id": "0x414bb20b35c23eef:0x35ef53b24cc378ad",
+        "maps_url": "https://www.google.com/maps/place/Ooo+Pk+%22Nasha+Mebel%27%22/data=!4m7!3m6!1s0x414bb20b35c23eef:0x35ef53b24cc378ad!8m2!3d55.5708495!4d39.5036953!16s%2Fg%2F11h165cfx!19sChIJ7z7CNQuyS0ERrXjDTLJT7zU?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:16435655414274337242",
+        "google_cid": "16435655414274337242",
+        "google_feature_id": "0x414badb3c90daa2f:0xe4172d84fa8c29da",
+        "maps_url": "https://www.google.com/maps/place/Fabrika+Mebeli/data=!4m7!3m6!1s0x414badb3c90daa2f:0xe4172d84fa8c29da!8m2!3d55.5758296!4d39.5238774!16s%2Fg%2F11fnj2p3dz!19sChIJL6oNybOtS0ER2imM-oQtF-Q?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      },
+      {
+        "key": "google:3932867603118688633",
+        "google_cid": "3932867603118688633",
+        "google_feature_id": "0x414bad8d7d8de9e5:0x36945a3f70880979",
+        "maps_url": "https://www.google.com/maps/place/Fabrika+Mebeli/data=!4m7!3m6!1s0x414bad8d7d8de9e5:0x36945a3f70880979!8m2!3d55.5755997!4d39.529554!16s%2Fg%2F11bzrpsqrb!19sChIJ5emNfY2tS0EReQmIcD9alDY?authuser=0&hl=en&g_ep=EgoyMDI2MTAyOC4wIJJjKgBIAVAD&rclk=1"
+      }
+    ]
+  }
+]

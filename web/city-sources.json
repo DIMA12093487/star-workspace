@@ -1,0 +1,9 @@
+{
+  "source": "https://github.com/pensnarik/russian-cities",
+  "data_url": "https://raw.githubusercontent.com/pensnarik/russian-cities/master/russian-cities.json",
+  "upstream_source": "Wikipedia, per upstream README",
+  "attribution": "pensnarik/russian-cities contributors; Wikipedia contributors",
+  "source_records": 1134,
+  "unique_names": 1111,
+  "changes": "City names only; exact duplicate names merged; Moscow and region added as a UI option. Snapshot, not a live state register."
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "file": "google-business-categories-2026-10-31.csv",
+  "source_url": "https://raw.githubusercontent.com/jepto/google-business-profile-categories/main/data/categories.csv",
+  "publisher_url": "https://github.com/jepto/google-business-profile-categories",
+  "publisher_api_retrieval_date": "2026-10-31",
+  "source_sha256": "3cb8c884f20efe90c5b20af1733dab516ac0221aec0d4598cec21c3d9d75f585",
+  "publisher_usage_statement": "Repository README says data is free to use.",
+  "global_unique_gcids": 4375,
+  "ru_unique_gcids": 4047,
+  "region_selection": "Exact RU token in regions.split(';')",
+  "label_language": "en (original publisher labels, untranslated)",
+  "plan_id": "ru-gbp-2026-10-31-sha256-gcid-v1",
+  "ordering": "Ascending SHA256 of UTF-8 GCID bytes; GCID tie-breaker",
+  "search_scope": "City-wide category labels first; no category-by-district cross product",
+  "limitations": [
+    "Third-party Google Business Profile snapshot, not an official complete current Google Maps inventory.",
+    "API region availability is not proof that a category or matching business exists in a given city.",
+    "English-label search depends on Google language matching and ranking; no coverage guarantee.",
+    "Every RU row is retained, including rare or apparently regionally irrelevant categories.",
+    "No runtime download, paid translation, or execution of CSV content."
+  ]
+}

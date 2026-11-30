@@ -1,0 +1,24 @@
+.runtime/
+.private/
+.night-work/
+__pycache__/
+*.pyc
+backups/
+
+# --- добавлено 30.11.2026 при заведении журнала изменений ---
+# склады копий и черновиков (чищатся отдельно, в журнал не входят)
+.backups/
+backs/
+scratch/
+.staging/
+evidence/
+# файлы-копии «на всякий случай» — заменены журналом изменений
+*.before-*
+*.bak-*
+*.backup-*
+*.orig
+*.bak
+# служебное
+*.lock
+.hermes/
+.hermes-tmp.*

@@ -1,0 +1,59 @@
+# FINAL test-conversation handoff — 2026-10-15, 12:10 Moscow
+
+Bounded slice completed, not quota exhaustion. Read `WORK_LOG.md` top section for the full detail; this is the deployment-critical part.
+
+DELIVERED: separate panel section «Тестовая переписка» + three server routes (`GET /api/test-chat`, `POST /api/test-chat/refresh`, `POST /api/test-chat/send`) locked server-side to `@repustar` 8894359133 → `@nemgmt` 7713568726 (@wfako 1138168675 must never be used here). Client cannot name a recipient/allowlist/lead/path/approval; every actual read or send re-verifies both identities in the same operation and fails closed. Send is plain text ≤1000 chars, explicit button only (Enter inert), reserves the operation before the network call, dedupes the persisted operation key, blocks new sends while one outcome is uncertain, stores a Telegram `random_id`, and claims `sent-on-server` only after reading back the exact id in the exact peer. History display is baseline-scoped (start marker, ≤30, text only) and does not mark history read, acknowledge notifications, auto-answer or enumerate chats.
+
+LIVE PROOF (once, isolated temp workspace, no `.runtime` access): `message_id 54`, sender 8894359133/@repustar, recipient 7713568726/@nemgmt, `sent-on-server`, verified by re-reading id 54 (`evidence/test-chat-live-20261015-120620.json`). The dialog contains exactly that one message. While diagnosing, 5 send attempts were made and 4 of them aborted before any RPC on a wrong Telethon error-class import (each recorded `unknown`, now fixed and covered by a real subprocess test) — nothing else was delivered, and no automatic resend logic exists. No reply was manufactured, so live inbound remains untested (offline only). WhatsApp is not implemented here.
+
+TESTS: 101 project OK (94 panel incl. 13 new + 7 sibling), 22 frontend OK, 39 legacy OK. Real Chrome 1440/390 on the isolated temp store with the send route intercepted: passive GET, no auto-send, exact `{text,operation_key}` payload, 0 JS errors, no overflow.
+
+DEPLOY: the running 127.0.0.1:8766 service was deliberately NOT restarted — GET readback still 8 leads / 0 history events and `/api/test-chat` returns 404 there. Restart the tracked service (`start.cmd`), then: GET `/api/test-chat` (passive `not_checked`) → POST `/api/test-chat/refresh {}` (`window_opened`, baseline, zero messages) → POST `/api/test-chat/send` with text + a UUID (`sent-on-server` with an id) → repeat the same body (same result, no second message). First start creates the `test_chat_state` table; jobs/leads are untouched. Until the owner explicitly enables real outbound, this stays a test-only path to his own accounts.
+
+# Google base handoff — 2026-10-15
+
+Complete local implementation, NOT production deployment. Read-only authoritative base page + explicit trusted local staging import. Source identity/status/notes/verdict/contact-role cells preserved; no messages/Google writes/new OAuth. Actual authorized read65companies (63Лид/2Клиент),65business identities. Prior116keys were NOT116companies.
+
+81project tests green on3.14 AND launcher3.11,19Nodefrontend,39unchanged legacy. Actual Chrome1440/390 uses authorized snapshot in isolated tempfile; real HTTP refresh/readback/import2/repeat0duplicates2;0JSerrors/overflow. Isolated imports are verification data, not production client history. All temporary servers/DB/browser closed. Evidence `evidence/base-live.json` and `base-*-final.txt`; source/private screenshots `.private/base-verification/` ignored. Vertical RED/GREEN `base-01..09-*`, `base-ui-01..02-*`. Initial native field-mask400 corrected with a failing regression test; harness interpreter/shadowing/CSP issues fixed without changing CSP/installing packages.
+
+Production127.0.0.1:8766 untouched, still running: HTTP GET readback8leads,0history events,0active jobs. No `.runtime` write/lease opened. Parent must deploy/restart its tracked service separately; do not confuse source/static-file edits with a restarted backend. New mirror initially missing until explicit refresh; private verification cache NOT installed as production. Existing agency/manual messenger paths tested, maps_reader.py and test_agency_search.py not modified.
+
+Changed: server.py; web/app.js,index.html; frontend-dom-test.cjs; new google_base.py,test_google_base.py,verify_base.py; API_CONTRACT/README/WORK_LOG/NIGHT_HANDOFF; evidence/base-*. Backup backups/base-before. No style overhaul/dependencies/accounts/global config. Base disclaimer/source badge now Google read-only; visual audit uses existing Operate/Explore design, no hero/decorative metrics.
+
+Remaining: Google point/rating/contact-role values are historical source values, not refreshed public validation; no full messaging inbox/send, no Google writes/sync, bounded A1:N10000 snapshot; identical duplicate rows cannot be distinguished semantically beyond occurrence/source ref. Explicit import leaves all source rows on hold/new_customer=false and local history separate.
+
+# FINAL morning handoff — 2026-10-15,09:02 Moscow
+
+This final section supersedes the interim checkpoint below. Useful bounded slice completed, not provider quota exhaustion. No new supervisor/worker/schedule/global changes. Current scope remains NIGHT_BRIEF.md.
+
+FINAL IMPLEMENTATION: existing search/import compatible; local-known source/company/domain dedup added on top of mandatory fail-closed Google authority; Cofix/Кофикс/Слепая Курица excluded. Local qualification stage/priority/contact-role/next-action/note, revision conflict, append-only activity history; stage/priority/next action visible in rows. Human rating1decimal display only, source numeric retained. Local Telegram/WhatsApp draft composer only for explicit safe contact URL in saved sources, arbitrary recipients/send/approved fields rejected. Draft local_only/sent=false, send button disabled and no send endpoint. History is local activity, not a fabricated conversation.500events cap; latest draft text only.
+
+Actual search/import proofs and account/source findings in interim below remain valid. Production last readonly check09:00:8actual leads,0TESTONLY names,0history events,0active jobs. All automated browser activity was in backup snapshots of real leads, not production history. No company messages or Google writes; source/helper/account/global/public-site changes not made. Process query found no server.py/verify_live.py/verify_browser.py process. Manual start remains start.cmd -> http://127.0.0.1:8766; no resident UI server.
+
+FINAL TESTS:58UNIQUE project tests OK on Python3.14.7 AND launcher3.11.15;14frontend tests OK;39unchanged legacy Maps/executor tests OK. evidence/backend-morning-final.txt,launcher-morning-final.txt,frontend-morning-final.txt,legacy-morning-final.txt. Eliminated8duplicate inherited/re-exported tests from earlier64count. Added real SQLite reopen checks for qualification/draft. Draft reopen test initially failed Windows cleanup because connection context doesn't close DB; explicit close fixed; reran both full58suites green.
+
+Real installed Chrome1440/390 rechecked latest UI:8actual leads in backup snapshot, qualification save/reload/readback, local draft save/readback, send disabled,0JSerrors,0page/drawer horizontal overflow,4actual local snapshot events. evidence/browser-morning.json and morning-browser/drawer/composer-*.png. Screenshots visually inspected; mobile table intentionally internally scrolls. Earlier harness race/CSP eval issues fixed in verification script without weakening CSP.
+
+Files changed this resume: server.py,maps_reader.py,web/app.js/index.html/style.css,test_maps_reader.py,frontend-dom-test.cjs; new test_workspace.py,test_communications.py,frontend-workspace-test.cjs,verify_browser.py; API_CONTRACT.md v1.1 + README/REFERENCE_REQUIREMENTS current-scope addenda; evidence/docs. communications.py/public_sources.py preexisted resume and were verified, not claimed newly written. Backup backups/morning-workspace-20261015-082752.
+
+REMAINING: real incoming/chat-history/send transports NOT implemented; current manual workspace prepares local drafts only. Telegram own identity verified, but this brief doesn't specify exact allowlisted own test peers; do not test with businesses. WhatsApp browser_not_running, needs owner interactive launch/identity/QR if needed. Live outbound requires separate explicit owner enablement and verified target safeguards. Additional source production connectors NOT active: INVITRO211office links are diagnostic observations, not211leads or demand. Current8companies mostly high-rated, not verified orders/qualified low-rated networks or paid wins. Next useful priority: targeted lower-rated network qualification/source adapter grounded in real evidence and authority dedup, not more dashboards. No guarantees beforeOct31.
+
+# Historical interim checkpoint — 2026-10-15
+
+Active approved scope is NIGHT_BRIEF.md (broader than historical Yandex-only docs). No public site/outreach/Sheets writes authorized. This run resumed at08:26 Moscow. Supervisor process tree verified as own ancestor chain, no second worker launched.
+
+Completed live verification twice after Google reconnection:
+-08:27 job029324cd5c884c6f88de1f3c0b047da1:13 candidates/accepted3/requested3/shortfall0, import2 duplicate1, repeat0 duplicate3, local readback5.
+-08:37 job04b4598f00f84ad59b8cd7e9818b97f5:6 candidates/rejected3/accepted3/requested3/shortfall0, import3 duplicate0, repeat0 duplicate3, local readback8. New local-known suppression retained authoritative Sheets dedup; Cofix/Кофикс/Слепая Курица explicitly suppressed. No Google writes/messages.
+
+Added qualification API and drawer (manual stage/priority/contact-role/next-step/notes/history/revision conflict). Added connection status GET + explicit guarded POST; status-only permissions deny all sends/history access. Telegram @repustar ID8894359133 real own identity verified, persisted session bytes unchanged. WhatsApp browser_not_running, identity unknown. Communications20 offline tests. Sources diagnostic4/requests5: INVITRO211 Moscow directory links (NOT leads),2GIS browser_gate,SMClinic401,MEDSI transport_rejected. No new production connector active.
+
+Real headless installed Chrome tested1440/390 against production factory and backup snapshot of8 real local leads: qualification save/reload/history and no page/drawer horizontal overflow,0 page errors, all ephemeral servers/browser closed. evidence/browser-morning.json. Initial verification script race and CSP string-eval failure corrected in harness (CSP not weakened). Screenshots evidence/morning-browser-*.png and morning-drawer-*.png.
+
+Baseline project33/legacy39 passed. Last full run64 passed includes8 inherited/re-exported duplicate tests; test_workspace.py now reuses setup methods only, next full run should count unique tests. Frontend11 passed. Final launcher Python regression still pending after last changes.
+
+Backup backups/morning-workspace-20261015-082752. Changed server.py/maps_reader.py/web files, new test_workspace.py/test_communications.py/frontend-workspace-test.cjs/verify_browser.py, updated frontend DOM test. WORK_LOG.md contains commands/evidence. API_CONTRACT and README still require v1.1 addendum clarifying new behavior and resolved OAuth blocker.
+
+Runtime state: .runtime has8 actual imported leads. No persistent UI server started; last live search terminal. Browser verification changes live in backup snapshot, NOT production client history. No fabricated customer conversations/events in runtime. Broad conversation workspace and official-source production discovery remain incomplete; current messenger implementation is status only.
+
+Next: finish usable manual preparation workflow with outbound hard-gated; optional low-rating/network filtering; final all-project+legacy+launcher tests and doc update. Do not change any global settings, schedules, user sessions, controllers or public site.

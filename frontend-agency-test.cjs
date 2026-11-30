@@ -1,0 +1,3 @@
+// TESTONLY records; never production.
+const {test}=require('node:test');const a=require('node:assert/strict');const ui=require('./web/app.js');
+test('agency filters use rating upper bound and proven branch minimum without inventing unknowns',()=>{a.equal(ui.defaults.rating_max,5);a.equal(ui.defaults.branches_min,1);const rows=[{key:'unknown',rating:null},{key:'low',rating:4.1,branches_min:4},{key:'high',rating:4.7,branches_min:6},{key:'unproven',rating:4.1,chain_id:'TESTONLY'}];a.equal(ui.filterRecords(rows,{}).length,4);a.deepEqual(ui.filterRecords(rows,{rating_max:4.2,branches_min:4}).map(x=>x.key),['low']);a.deepEqual(ui.filterRecords(rows,{rating_max:4.2}).map(x=>x.key),['low','unproven']);});

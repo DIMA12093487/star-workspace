@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const ui=require('./web/simple-parser.js');
+const b=(id,rating,reviews=4)=>({org_id:String(id),chain_id:'chain',address:`Москва, улица ${id}`,maps_url:`https://yandex.ru/maps/org/${id}/`,source_url:'https://yandex.ru/maps/213/search/test/',checked_at:'2026-10-23T00:00:00Z',status:'open',rating,reviews});
+const row={chain_id:'chain',city:'Москва',branch_scope:'city',branches_min:5,branch_evidence:[b(12,4.2),b(11,4.1,5),b(13,4.1,9),b(14,4.4),{...b(15,3),chain_id:'wrong'}, {...b(16,2),maps_url:'https://yandex.ru/maps/org/999/'}]};
+assert.deepEqual(ui.problemPoints(row,{rating_enabled:true,rating_max:4.3}).map(x=>x.org_id),['13','11','12']);
+assert.deepEqual(ui.problemPoints(row,{rating_enabled:true,rating_max:4.1}).map(x=>x.org_id),['13','11']);
+assert.equal(ui.branchCountLabel(row),'Найдено 5');
+assert.equal(ui.branchCountLabel({...row,branches_exact:true}),'5');
+assert.equal(ui.branchCountLabel({...row,exact_city_count:7}),'7');
+assert.deepEqual(ui.problemPoints({...row,branch_evidence:[{...b(17,2),address:'Казань, улица 17'},{...b(18,2),source_url:'https://evil.example/org/18/'},{...b(19,2),source_url:'https://yandex.ru/maps/org/999/'},{...b(20,2),checked_at:''}]}),[]);
+const selected={...row,...b(99,4.2,3),branch_evidence:[]};
+assert.deepEqual(ui.problemPoints(selected).map(x=>x.org_id),['99']);
+assert.deepEqual(ui.problemPoints({...selected,rating:0}),[]);
+assert.deepEqual(ui.problemPoints(row,{rating_enabled:false,rating_max:1}).map(x=>x.org_id),['13','11','12']);
+console.log('clean workspace ratings/counts PASS');
