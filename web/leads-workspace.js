@@ -386,19 +386,40 @@
         syncVkAccountCount();syncVkButton();
       }).catch(e=>{if(!disposed)vkAccountNotice.textContent=errorText(e);});
       vkDraft.addEventListener('input',()=>{channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();});
+      let catalogChannels=null,catalogFetched=0;
+      function loadCatalogChannels(force){
+        const now=Date.now();
+        if(!force&&now-catalogFetched<30000)return;
+        catalogFetched=now;
+        win.fetch('/api/messages/lead-catalog',{cache:'no-store',headers:{'X-Repustar-Request':'1'}})
+          .then(r=>r.ok?r.json():Promise.reject(new Error('catalog')))
+          .then(d=>{
+            const map=new Map();
+            for(const item of d.items||[]){
+              const ch=item.channels||{};
+              if((ch.vk&&ch.vk.length)||(ch.vk_community&&ch.vk_community.length))map.set((item.source||'')+'|'+(item.key||''),{vk:ch.vk||[],vk_community:ch.vk_community||[]});
+            }
+            catalogChannels=map;
+            if(disposed)return;
+            const ref=checked.size===1?[...checked.values()][0]:null;
+            if(ref&&visibleEntries.some(e=>e.jobId===ref.job_id&&e.row.key===ref.key))renderVKRecipients();
+          }).catch(()=>{});
+      }
       function renderVKRecipients(){
         vkRequest=null;syncVkButton();vkLinks.replaceChildren();
         const ref=checked.size===1?[...checked.values()][0]:null;
         if(!ref)return;
         const entry=visibleEntries.find(e=>e.jobId===ref.job_id&&e.row.key===ref.key);
         if(!entry)return;
-        const typed=historyAPI.typedContacts(entry.row);
+        loadCatalogChannels(false);
+        const lead=leadFor(entry);
+        const catalog=catalogChannels?catalogChannels.get((entry.row.source||'')+'|'+(entry.row.key||'')):null;
+        const typed=historyAPI.typedContacts(catalog?{...entry.row,vk:catalog.vk,vk_community:catalog.vk_community}:(lead||entry.row));
         const endpoints=new Map();
         for(const raw of [...typed.vk,...typed.vk_community]){
           const u=new URL(raw),k=u.pathname.toLowerCase().replace(/\/$/,'');
           if(/^https:\/\/(?:www\.|m\.)?vk\.(?:ru|com)\//i.test(raw)&&!['/cdek.shopping','/upsetttttt'].includes(k))endpoints.set(k,raw);
         }
-        const lead=leadFor(entry);
         if(endpoints.size===1&&lead&&!['blocked','declined','refused'].includes(lead.status))vkRequest={ref,endpoint:[...endpoints.values()][0],company:entry.row.name||'Выбранная компания'};
         else if(endpoints.size===1&&!lead)vkLinks.append(el('p','Откройте карточку кнопкой «Написать», чтобы сохранить компанию в лидах, затем вернитесь в рассылку.'));
         syncVkButton();

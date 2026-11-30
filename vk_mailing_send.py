@@ -17,7 +17,7 @@ def target(raw):
     if slug in {'feed','im','login','away.php','join','search','settings','groups','friends','restore','support','market','cdek.shopping','upsetttttt'} or re.match(r'(?:wall|photo|video|topic|gim|write|app|clip|album|product)-?\d',slug):return None
     return slug
 
-def handle(method,path,body,folder,registry,jobs,metadata,*,send=None):
+def handle(method,path,body,folder,registry,jobs,metadata,*,send=None,contact_facts=None):
     dbpath=Path(folder)/'vk-mailing-actions.sqlite3'
     if method=='GET' and path==ROUTE+'/accounts':
         return 200,{'items':[{'id':a['id'],'label':a.get('label') or a['name']} for a in registry.accounts('vk') if eligible(a)]}
@@ -39,17 +39,31 @@ def handle(method,path,body,folder,registry,jobs,metadata,*,send=None):
             or not slug or not isinstance(text,str) or not text.strip() or len(text)>2000
             or any((ord(c)<32 and c!='\n') or ord(c)==127 or 0xd800<=ord(c)<=0xdfff for c in text)
             or not isinstance(ref,dict) or set(ref)!={'job_id','key'} or not isinstance(ref['job_id'],str)
-            or not re.fullmatch(r'[\w-]{1,128}',ref['job_id']) or not isinstance(ref['key'],str) or not 0<len(ref['key'])<=500):
+            or not re.fullmatch(r'[\w:-]{1,128}',ref['job_id']) or not isinstance(ref['key'],str) or not 0<len(ref['key'])<=500):
         return 400,{'error':'Проверьте получателя и текст VK (до 2000 символов)'}
     def resolve():
-        job=jobs(ref['job_id']);source,points=saved_points(job)
-        if job['id']!=ref['job_id']:raise ValueError('job mismatch')
-        rows=[p for p in points if p['key']==ref['key']]
-        if len(rows)!=1 or endpoint not in channels(rows[0]).get('vk',[]):raise ValueError('recipient changed')
+        source=None;rows=[]
+        if ref['job_id'].startswith('manual:'):
+            # Manual test card: no saved search snapshot; contacts come from the card.
+            source='manual'
+        else:
+            job=jobs(ref['job_id']);source,points=saved_points(job)
+            if job['id']!=ref['job_id']:raise ValueError('job mismatch')
+            rows=[p for p in points if p['key']==ref['key']]
+            if len(rows)!=1:raise ValueError('recipient changed')
         meta=metadata(source,ref['key']) or {}
         company=meta.get('company_id')
         if (not isinstance(company,str) or not company or meta.get('blocked') is not False or meta.get('refused') is not False
                 or meta.get('status') in ('declined','refused','blocked') or meta.get('profile_restricted') or meta.get('private_identity_restricted')):raise ValueError('missing or blocked lead')
+        # Catalog card edits are authoritative for the recipient: the endpoint may be the
+        # lead card's current VK contact, otherwise the saved search snapshot still applies.
+        if source=='manual':
+            facts=contact_facts(source,ref['key']) if contact_facts else None
+            if not isinstance(facts,dict) or endpoint not in channels(facts).get('vk',[]):raise ValueError('recipient changed')
+        elif endpoint not in channels(rows[0]).get('vk',[]):
+            edits=contact_facts(source,ref['key']) if contact_facts else None
+            merged=channels(dict(rows[0],**edits)) if isinstance(edits,dict) else None
+            if not merged or endpoint not in merged.get('vk',[]):raise ValueError('recipient changed')
         slots=[a for a in registry.accounts('vk') if a['id']==account and eligible(a)]
         if len(slots)!=1:raise ValueError('account unavailable')
         return company,slots[0]['name']

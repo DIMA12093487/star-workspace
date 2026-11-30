@@ -880,7 +880,7 @@ class Handler(BaseHTTPRequestHandler):
                     return self.reply(status,data)
                 if self.path=='/api/mailings/vk-send' or self.path.startswith('/api/mailings/vk-send/'):
                     from vk_mailing_send import handle
-                    status,data=handle(self.command,self.path,payload,store.path,self.server.account_registry,store.get,self.server.mailing_lead_metadata)
+                    status,data=handle(self.command,self.path,payload,store.path,self.server.account_registry,store.get,self.server.mailing_lead_metadata,contact_facts=self.server.mailing_contact_facts)
                     return self.reply(status,data)
                 if self.path=='/api/mailings/personalize':
                     from mailing_personalize_api import handle as _personalize
@@ -1154,6 +1154,23 @@ class LocalServer(ThreadingHTTPServer):
                 return dict(company_id=lead['id'],status=status,
                     blocked=status=='blocked',refused=status=='declined')
         return None
+    def mailing_contact_facts(self,source,key):
+        # Catalog card edits (Лиды → карточка) are the authoritative contact source.
+        # Manual cards have no search snapshot: return their full current channels.
+        try:
+            from lead_catalog import catalog_edits,edit_subject
+            repo=self.lead_workspace_api.repository
+            if source=='manual':
+                for lead in repo.list({'source':'manual'}):
+                    if lead.get('point_key')!=key: continue
+                    edit=catalog_edits(repo).get(edit_subject(source,key))
+                    extra=(edit.get('fields') or {}) if isinstance(edit,dict) else {}
+                    return dict(lead.get('facts') or {},**extra)
+                return None
+            edit=catalog_edits(repo).get(edit_subject(source,key))
+            return edit.get('fields') if isinstance(edit,dict) else None
+        except Exception:
+            return None
     @property
     def lead_workspace_api(self):
         with self._lead_workspace_lock:
