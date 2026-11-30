@@ -882,6 +882,10 @@ class Handler(BaseHTTPRequestHandler):
                     from vk_mailing_send import handle
                     status,data=handle(self.command,self.path,payload,store.path,self.server.account_registry,store.get,self.server.mailing_lead_metadata)
                     return self.reply(status,data)
+                if self.path=='/api/mailings/personalize':
+                    from mailing_personalize_api import handle as _personalize
+                    status,data=_personalize(self.command,self.path,payload,resolver=store.get,settings_path=store.path/'ai-settings.json')
+                    return self.reply(status,data)
                 status,data=self.server.mailings_api.handle(self.command,self.path,payload)
                 return self.reply(status,data)
             if self.path in ('/api/messages/history','/api/messages/history/import'):
