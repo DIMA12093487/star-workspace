@@ -26,7 +26,7 @@ class AiSettingsTests(unittest.TestCase):
         status_code, data = handle("GET", "/api/mailings/ai-settings", None, settings_path=self.path)
         self.assertEqual(status_code, 200)
         self.assertFalse(data["configured"])
-        self.assertEqual(data["model"], "glm-5.3-flash")
+        self.assertEqual(data["model"], "glm-5.4")
         self.assertEqual(data["key_hint"], "")
 
     def test_save_and_status_masks_key(self):

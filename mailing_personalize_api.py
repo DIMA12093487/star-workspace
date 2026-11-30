@@ -45,7 +45,7 @@ def provider_from_settings(settings_path, env=None):
         return None
     base = (data.get("base_url") or env.get("RZP_AI_URL") or
             "https://api.z.ai/api/coding/paas/v4").strip()
-    model = (data.get("model") or env.get("RZP_AI_MODEL") or "glm-4.6").strip()
+    model = (data.get("model") or env.get("RZP_AI_MODEL") or "glm-5.4").strip()
     try:
         return ZaiProvider(api_key=key, base_url=base, model=model)
     except ValueError:

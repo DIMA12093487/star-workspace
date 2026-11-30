@@ -14,7 +14,7 @@ import os
 
 from account_cache import atomic_write
 
-DEFAULT_MODEL = "glm-5.3-flash"
+DEFAULT_MODEL = "glm-5.4"
 DEFAULT_BASE_URL = "https://api.z.ai/api/coding/paas/v4"
 
 
