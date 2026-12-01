@@ -56,7 +56,7 @@
           }
           catalogChannels=map;
           if(disposed)return;
-          try{renderVKRecipients();}catch(_){/* VK-панель может быть в другом блоке видимости */}
+          root.dispatchEvent(new win.Event('mailing-vk-selection-render'));
           renderList();
         }).catch(()=>{});
     }
@@ -427,7 +427,7 @@
         if(endpoints.size===1&&lead&&!['blocked','declined','refused'].includes(lead.status))vkRequest={ref,endpoint:[...endpoints.values()][0],company:entry.row.name||'Выбранная компания'};
         else if(endpoints.size===1&&!lead)vkLinks.append(el('p','Откройте карточку кнопкой «Написать», чтобы сохранить компанию в лидах, затем вернитесь в рассылку.'));
         syncVkButton();
-        if(!endpoints.size)vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';
+        if(!endpoints.size){(window.__catDbg=window.__catDbg||[]).push('miss: key='+((entry.row.source||'')+'|'+(entry.row.key||''))+' mapSize='+(catalogChannels?catalogChannels.size:'null')+' hasLead='+!!lead);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
         else if(endpoints.size>1)vkLinks.textContent='У компании несколько контактов VK. Получатель неоднозначен.';
         else if(lead&&!vkRequest)vkLinks.textContent='Для этой компании отправка запрещена.';
       }
