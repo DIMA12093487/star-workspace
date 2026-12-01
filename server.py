@@ -1148,8 +1148,9 @@ class LocalServer(ThreadingHTTPServer):
         return choices
     def mailing_lead_metadata(self,source,key):
         # Fail closed for missing company/stop-list identity. Preview never imports a lead.
+        from lead_workspace import point_key_matches
         for lead in self.lead_workspace_api.repository.list({'source':source}):
-            if lead.get('point_key')==key:
+            if point_key_matches(lead.get('point_key'),key):
                 status=lead.get('status')
                 return dict(company_id=lead['id'],status=status,
                     blocked=status=='blocked',refused=status=='declined')
@@ -1159,10 +1160,11 @@ class LocalServer(ThreadingHTTPServer):
         # Manual cards have no search snapshot: return their full current channels.
         try:
             from lead_catalog import catalog_edits,edit_subject
+            from lead_workspace import point_key_matches
             repo=self.lead_workspace_api.repository
             if source=='manual':
                 for lead in repo.list({'source':'manual'}):
-                    if lead.get('point_key')!=key: continue
+                    if not point_key_matches(lead.get('point_key'),key): continue
                     edit=catalog_edits(repo).get(edit_subject(source,key))
                     extra=(edit.get('fields') or {}) if isinstance(edit,dict) else {}
                     return dict(lead.get('facts') or {},**extra)

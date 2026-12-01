@@ -105,6 +105,37 @@ class LeadWorkspace:
                        (ident, 'manual_create', stamp, encode({'channels':channels(facts)})))
         return self.get(ident)
 
+    def add_manual_test_points(self,lead_id,points):
+        """Вымышленные точки на manual-карточке: тестовые occurrences с рейтингами.
+        Ключи точек: point_key#2..#N; каналы и контакты карточки наследуются."""
+        import re
+        if not isinstance(lead_id,str) or not lead_id: raise ValueError('Invalid lead id')
+        if not isinstance(points,list) or not 1<=len(points)<=50: raise ValueError('Invalid points')
+        for point in points:
+            if not isinstance(point,dict) or set(point)-{'rating','reviews'}: raise ValueError('Invalid point')
+            rating,reviews=point.get('rating'),point.get('reviews')
+            if type(rating) not in (int,float) or isinstance(rating,bool) or not 0<=rating<=5: raise ValueError('Invalid rating')
+            if type(reviews) is not int or reviews<0: raise ValueError('Invalid reviews')
+        stamp=now()
+        with self.connection() as db:
+            row=db.execute('SELECT id,provider,point_key FROM workspace_leads WHERE id=?',(lead_id,)).fetchone()
+            if row is None: raise KeyError('Lead not found')
+            if row['provider']!='manual': raise ValueError('Points are allowed on manual cards only')
+            base=self.get(lead_id)
+            base_facts=dict(base['facts'])
+            base_name=re.sub(r'\s*\d+$','',str(base_facts.get('name') or 'Компания'))
+            for i,point in enumerate(points,start=len(base['occurrences'])+1):
+                facts=dict(base_facts)
+                facts['key']=f"{row['point_key']}#{i}"
+                facts['name']=f"{base_name} {i}"
+                facts['rating']=point.get('rating'); facts['reviews']=point.get('reviews')
+                facts['is_test']=True
+                db.execute('INSERT INTO workspace_occurrences VALUES(?,?,?,?,?)',
+                           (lead_id,row['point_key'],stamp,encode(facts),encode({'origin':'manual_test_points'})))
+                db.execute('INSERT INTO workspace_audit(lead_id,action,at,data) VALUES(?,?,?,?)',
+                           (lead_id,'manual_test_points_add',stamp,encode({'point':facts['key'],'rating':facts['rating'],'reviews':facts['reviews']})))
+        return self.get(lead_id)
+
     def get(self, lead_id):
         with self.connection() as db:
             row = db.execute('SELECT * FROM workspace_leads WHERE id=?',(lead_id,)).fetchone()
@@ -233,6 +264,11 @@ class LeadWorkspace:
         known.sort(key=value, reverse=filters.get('direction')=='desc')
         return known + sorted(unknown,key=lambda r:r['id'])
 
+
+def point_key_matches(point_key,key):
+    """Точка карточки: key совпадает с point_key или является её суффиксом point_key#N."""
+    if not isinstance(point_key,str) or not isinstance(key,str): return False
+    return point_key==key or key.startswith(point_key+'#')
 
 def channels(facts):
     """Preserve published endpoints; never infer messenger registration from a phone."""

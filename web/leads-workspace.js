@@ -421,7 +421,7 @@
         loadCatalogChannels(false);
         const lead=leadFor(entry);
         const cat=win.__rwCatalogChannels;
-        const catalog=cat?cat.get((entry.row.source||'')+'|'+(entry.row.key||'')):null;
+        const catalog=cat?cat.get((entry.row.source||'')+'|'+(entry.row.key||'').split('#')[0]):null;
         const endpoints=new Map();
         // Прямой сбор VK-ссылок: typedContacts отбрасывает профили с неподтверждённым типом,
         // а каталог-правки и снапшот уже содержат готовые адресаты.
@@ -467,7 +467,7 @@
     function showEmpty() {conversation.replaceChildren();inspector.replaceChildren();layout.classList.remove('lw-selected');focusMode(false);}
     function leadFor(entry){
       const source=entry.row.source|| (entry.row.key.startsWith('google:')?'google':entry.row.key.startsWith('2gis:')?'2gis':'yandex');
-      return rows.find(row=>row.provider===source&&(row.point_key===entry.row.key||(entry.row.org_id!=null&&String(row.facts.org_id)===String(entry.row.org_id))));
+      return rows.find(row=>row.provider===source&&(row.point_key===entry.row.key||entry.row.key.startsWith(row.point_key+'#')||(entry.row.org_id!=null&&String(row.facts.org_id)===String(entry.row.org_id))));
     }
     async function writePoint(entry,control){
       control.disabled=true;const token=++epoch;
@@ -491,11 +491,11 @@
       count.textContent='Компаний: '+rows.length;list.replaceChildren();
       if(historyAPI){
         // Manual own test records share normal selection UI, retaining honest provenance.
-        const manualEntries=rows.filter(row=>row.provider==='manual'&&row.facts?.is_test===true).map(row=>({
-          row:{...row.facts,key:row.point_key,source:'manual',site:row.facts.website||row.facts.site},
-          jobId:row.occurrences?.at(-1)?.job_id||'manual:repustar-test',
-          foundAt:row.created_at,settings:{},isManualTest:true
-        }));
+        const manualEntries=rows.filter(row=>row.provider==='manual'&&row.facts?.is_test===true).flatMap(row=>(row.occurrences||[]).map(occ=>({
+          row:{...occ.facts,key:occ.facts.key||row.point_key,source:'manual',site:occ.facts.website||occ.facts.site},
+          jobId:occ.job_id||('manual:'+row.id),
+          foundAt:occ.search_date,settings:{},isManualTest:true
+        })));
         const entries=[...manualEntries,...historyEntries].filter(matchesMailingEntry);
         historyNicheCatalog=historyAPI.historyNicheCounts(historyCatalogEntries.filter(matchesMailingEntry),filters);
         if(['status','priority','last_contact'].includes(filters.sort_by)){
@@ -524,7 +524,7 @@
           const branches=el('div',undefined,'lw-branches');branches.append(el('strong',historyAPI.branchCountLabel(r)));if(r.city)branches.append(el('small',r.branch_scope==='moscow_region'?'Москва и МО':r.city));
           const contacts=el('div',undefined,'lw-contacts');
           const cat=win.__rwCatalogChannels;
-          const catalogRow=cat?cat.get((r.source||'')+'|'+(r.key||'')):null;
+          const catalogRow=cat?cat.get((r.source||'')+'|'+(r.key||'').split('#')[0]):null;
           contactItems(contacts,catalogRow?{...r,vk:catalogRow.vk,vk_community:catalogRow.vk_community}:(lead||r));
           if(!contacts.childElementCount)contacts.append(el('small','Контакты не найдены'));
           const business=el('div',undefined,'lw-row-business');business.append(el('span',STATUS[lead?.status||'new']),el('small','Приоритет: '+['Обычный','Низкий','Высокий','Срочный'][lead?.priority||0]),el('small',replyLabel(lead?.reply)));
