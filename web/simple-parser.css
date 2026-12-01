@@ -374,4 +374,8 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 @keyframes source-spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){.sidebar-scroll{overflow:visible;flex:none}#source-progress{margin-top:8px}#source-progress button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Подключения в шапке: только лого и название сервиса (статусы и кнопки скрыты). */
+#connection-actions .aw-menu-accounts,#connection-actions .aw-menu-action{display:none!important}
+#connection-actions .aw-menu-service{cursor:pointer}
+#connection-actions .aw-menu-service:hover .aw-menu-title{text-decoration:underline}
 

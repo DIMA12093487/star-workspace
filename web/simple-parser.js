@@ -754,7 +754,7 @@ function mountWorkspaceChrome(doc,root,label,brandProvider='workspace'){
  }
  doc.addEventListener('click',event=>{for(const id of ['sources-menu','connections-menu','tools-menu'])if(!$(id).contains(event.target))$(id).open=false;});
  $('open-mailings').addEventListener('click',()=>win.location.assign('/mailings'));
- for(const provider of ['telegram','whatsapp','email','vk'])$(provider+'-account-connect').addEventListener('click',()=>win.location.assign('/connections/'+provider));
+ for(const provider of ['telegram','whatsapp','email','vk']){const section=$(provider+'-account-service');if(section)section.addEventListener('click',()=>win.location.assign('/connections/'+provider));}
  mountHeaderAccounts(doc);mountGoogleConnection(doc);mountGoogleStatus(doc,'google-maps');mountWorkspaceProgress(doc);
 }
 function mountAccountConnections(doc){
@@ -943,7 +943,7 @@ function mount(doc,environment={}){
  }
  doc.addEventListener('click',event=>{for(const id of ['sources-menu','connections-menu','tools-menu'])if(!$(id).contains(event.target))$(id).open=false;});
  $('open-mailings').addEventListener('click',()=>{const id=app.state.current?.id;win.location.assign('/mailings'+(/^[a-f0-9]{32}$/.test(id||'')?'?job='+id:''));});
- for(const provider of ['telegram','whatsapp','email','vk'])$(provider+'-account-connect').addEventListener('click',()=>{win.location.assign('/connections/'+provider);});
+ for(const provider of ['telegram','whatsapp','email','vk']){const section=$(provider+'-account-service');if(section)section.addEventListener('click',()=>{win.location.assign('/connections/'+provider);});}
  $('stop').addEventListener('click',()=>runControl(app.state).mode==='resume'?app.resume():app.cancel());
  $('dgis-manual-start').addEventListener('click',()=>app.manualStart());
  $('dgis-manual-confirm').addEventListener('click',()=>app.manualConfirm());
