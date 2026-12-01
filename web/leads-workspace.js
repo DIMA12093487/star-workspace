@@ -422,16 +422,16 @@
         const lead=leadFor(entry);
         const cat=win.__rwCatalogChannels;
         const catalog=cat?cat.get((entry.row.source||'')+'|'+(entry.row.key||'')):null;
-        const typed=historyAPI.typedContacts(catalog?{...entry.row,vk:catalog.vk,vk_community:catalog.vk_community}:(lead||entry.row));
         const endpoints=new Map();
-        for(const raw of [...typed.vk,...typed.vk_community]){
-          const u=new URL(raw),k=u.pathname.toLowerCase().replace(/\/$/,'');
-          if(/^https:\/\/(?:www\.|m\.)?vk\.(?:ru|com)\//i.test(raw)&&!['/cdek.shopping','/upsetttttt'].includes(k))endpoints.set(k,raw);
-        }
+        // Прямой сбор VK-ссылок: typedContacts отбрасывает профили с неподтверждённым типом,
+        // а каталог-правки и снапшот уже содержат готовые адресаты.
+        const addVkEndpoints=list=>{for(const raw of Array.isArray(list)?list:[]){const m=typeof raw==='string'?raw.match(/^https:\/\/(?:www\.|m\.)?vk\.(?:ru|com)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})\/?$/i):null;if(!m)continue;const slug=m[1].toLowerCase();if(/^(?:wall|photo|video|topic|gim|write|app|clip|album|product)-?\d/i.test(slug))continue;if(['feed','im','login','away.php','join','search','settings','groups','friends','restore','support','market','services','help','clips','video','apps','photos','audios','cdek.shopping','upsetttttt'].includes(slug))continue;endpoints.set('/'+slug,raw);}};
+        if(catalog){addVkEndpoints(catalog.vk);addVkEndpoints(catalog.vk_community);}
+        else{const typed=historyAPI.typedContacts(lead||entry.row);addVkEndpoints(typed.vk);addVkEndpoints(typed.vk_community);}
         if(endpoints.size===1&&lead&&!['blocked','declined','refused'].includes(lead.status))vkRequest={ref,endpoint:[...endpoints.values()][0],company:entry.row.name||'Выбранная компания'};
         else if(endpoints.size===1&&!lead)vkLinks.append(el('p','Откройте карточку кнопкой «Написать», чтобы сохранить компанию в лидах, затем вернитесь в рассылку.'));
         syncVkButton();
-        if(!endpoints.size){const c=win.__rwCatalogChannels;const catDbg='mapSize='+(c?c.size:'null')+' hasLead='+!!lead;(window.__catDbg=window.__catDbg||[]).push('miss: key='+((entry.row.source||'')+'|'+(entry.row.key||''))+' '+catDbg);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
+        if(!endpoints.size){(window.__catDbg=window.__catDbg||[]).push('miss: cat='+(catalog?'yes':'null')+' typedVK='+JSON.stringify(typed.vk)+' typedVC='+JSON.stringify(typed.vk_community)+' hasLead='+!!lead);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
         else if(endpoints.size>1)vkLinks.textContent='У компании несколько контактов VK. Получатель неоднозначен.';
         else if(lead&&!vkRequest)vkLinks.textContent='Для этой компании отправка запрещена.';
         (window.__catDbg=window.__catDbg||[]).push('end endp='+endpoints.size+' vkReq='+(vkRequest?'set':'null')+' lead='+(lead?lead.status:'none'));
