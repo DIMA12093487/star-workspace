@@ -413,7 +413,6 @@
       }).catch(e=>{if(!disposed)vkAccountNotice.textContent=errorText(e);});
       vkDraft.addEventListener('input',()=>{channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();});
       function renderVKRecipients(){
-        (window.__catDbg=window.__catDbg||[]).push('enter map='+(catalogChannels?catalogChannels.size:'null'));
         vkRequest=null;syncVkButton();vkLinks.replaceChildren();
         const ref=checked.size===1?[...checked.values()][0]:null;
         if(!ref)return;
@@ -432,7 +431,7 @@
         if(endpoints.size===1&&lead&&!['blocked','declined','refused'].includes(lead.status))vkRequest={ref,endpoint:[...endpoints.values()][0],company:entry.row.name||'Выбранная компания'};
         else if(endpoints.size===1&&!lead)vkLinks.append(el('p','Откройте карточку кнопкой «Написать», чтобы сохранить компанию в лидах, затем вернитесь в рассылку.'));
         syncVkButton();
-        if(!endpoints.size){(window.__catDbg=window.__catDbg||[]).push('miss: key='+((entry.row.source||'')+'|'+(entry.row.key||''))+' mapSize='+(catalogChannels?catalogChannels.size:'null')+' hasLead='+!!lead);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
+        if(!endpoints.size){const c=win.__rwCatalogChannels;const catDbg='mapSize='+(c?c.size:'null')+' hasLead='+!!lead;(window.__catDbg=window.__catDbg||[]).push('miss: key='+((entry.row.source||'')+'|'+(entry.row.key||''))+' '+catDbg);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
         else if(endpoints.size>1)vkLinks.textContent='У компании несколько контактов VK. Получатель неоднозначен.';
         else if(lead&&!vkRequest)vkLinks.textContent='Для этой компании отправка запрещена.';
         (window.__catDbg=window.__catDbg||[]).push('end endp='+endpoints.size+' vkReq='+(vkRequest?'set':'null')+' lead='+(lead?lead.status:'none'));
