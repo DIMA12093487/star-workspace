@@ -1114,14 +1114,14 @@ function mount(doc,environment={}){
   const isYandex=['yandex','google','2gis'].includes(provider);doc.body.dataset.provider=provider;
   $('yandex-screen').hidden=!isYandex;$('yandex-screen').inert=!isYandex;$('provider-placeholder').hidden=isYandex;
   if(isYandex)$('yandex-screen').setAttribute('aria-labelledby','provider-'+provider);
-  $('provider-google').setAttribute('aria-controls','yandex-screen');const googleBadge=$('provider-google').querySelector('.nav-badge');googleBadge.textContent='Работает';googleBadge.classList.add('ready');
+  $('provider-google').setAttribute('aria-controls','yandex-screen');const googleBadge=$('provider-google').querySelector('.nav-badge');if(googleBadge){googleBadge.textContent='Работает';googleBadge.classList.add('ready');}
   $('provider-placeholder').setAttribute('aria-labelledby','provider-'+provider);text('provider-title',leadMode?'Лиды':providerNames[provider]);text('source-current',providerNames[provider]);$('provider-description').hidden=provider!=='telegram';renderSourceBrand(doc,leadMode?'workspace':provider,leadMode?'Лиды':undefined);
   for(const value of Object.keys(providerNames)){const button=$('provider-'+value);button.setAttribute('aria-selected',String(value===provider));button.tabIndex=value===provider?0:-1;}
   text('job-status',!isYandex?'В разработке':headerJob?jobStatusLabel(headerJob):'Готов к работе');$('job-status').dataset.active=String(running);
   $('start').disabled=!isYandex||state.busy||manualBusy||sourceActive||(provider==='google'&&(!mapsAuth.connected||mapsBusy||['starting','waiting','closing'].includes(mapsAuth.phase)));
   $('google-maps-login').hidden=provider!=='google';
   $('provider-2gis').setAttribute('aria-controls','yandex-screen');
-  const dgisBadge=$('provider-2gis').querySelector('.nav-badge');dgisBadge.textContent='Эксперимент';dgisBadge.classList.remove('ready');
+  const dgisBadge=$('provider-2gis').querySelector('.nav-badge');if(dgisBadge){dgisBadge.textContent='Эксперимент';dgisBadge.classList.remove('ready');}
   $('dgis-source-status').hidden=provider!=='2gis'||!['source_blocked','source_unavailable'].includes(summary.reason);
   text('dgis-source-status',summary.reason==='source_blocked'?'2ГИС ограничил доступ. Нужна ручная проверка.':summary.reason==='source_unavailable'?'2ГИС недоступен. Повторите проверку доступа.':'');
   const manual=state.manual,manualWaiting=manual.phase==='waiting'&&manual.job_id===current?.id;
