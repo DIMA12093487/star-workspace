@@ -640,6 +640,14 @@ function renderSourceBrand(doc,provider,title){
  for(const [id,key] of [['telegram-account-service','navtelegram'],['whatsapp-account-service','navwhatsapp'],['email-account-service','navemail'],['vk-account-service','navvk'],['telegram-bot-connect','bot'],['open-mailings','mailings']]){const node=doc.getElementById(id);if(node&&!node.querySelector('.source-logo')){const icon=sourceLogo(doc,key);if(id==='open-mailings')icon.classList.add('tool-logo');node.prepend(icon);}}
  for(const id of ['site-enabled','history-site-enabled']){const input=doc.getElementById(id),label=input?.closest('label');if(label&&!label.querySelector('.site-contact-icon')){const icon=doc.createElementNS('http://www.w3.org/2000/svg','svg');icon.classList.add('site-contact-icon');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('width','18');icon.setAttribute('height','18');icon.setAttribute('fill','none');icon.setAttribute('stroke','currentColor');icon.setAttribute('stroke-width','1.6');icon.innerHTML='<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a18 18 0 0 0 0 18 18 18 0 0 0 0-18M4 4l16 16"/>';input.after(icon);}}
 }
+function renderServicePhaseBadge(doc,provider,value){
+  const badge=doc.getElementById(provider+'-menu-phase');
+  if(!badge)return;
+  const phase=value&&value.phase?value.phase:'disconnected';
+  const labels={connected:'Работает',disconnected:'Оффлайн',starting:'Настраивается',qr_ready:'QR-код',password_required:'Пароль',checking:'Проверяем',verifying:'Проверяем',waiting:'Ожидание',error:'Ошибка',expired:'Сессия истекла',unavailable:'Недоступен'};
+  badge.dataset.phase=phase==='connected'?'connected':phase;
+  badge.textContent=labels[phase]||phase;
+}
 function renderConnectionBadge(doc,provider,value){
  const badge=doc.getElementById(provider+'-connect-state');
  const labels={connected:'Подключён',disconnected:'Не подключён',starting:'Идёт вход',closing:'Завершаем вход…',qr_ready:'Нужен QR',password_required:'Нужен пароль',checking:'Проверяем…',waiting:'Идёт вход',verifying:'Проверяем…',expired:'Вход истёк',error:'Ошибка входа',failed:'Не подключён',unavailable:'Статус недоступен',client_missing:'Не настроен',missing_client:'Не настроен',not_configured:'Не настроен'};
@@ -656,8 +664,8 @@ function mountHeaderAccounts(doc,environment={}){
  const win=environment.window||doc.defaultView,providers=['telegram','whatsapp','email','vk'],pending=new Map();let stopped=false,timer=null,epoch=0;
  async function refresh(provider){
   if(stopped||pending.has(provider))return;const generation=epoch,controller=new win.AbortController();pending.set(provider,controller);const timeout=win.setTimeout(()=>controller.abort(),10000);
-  try{const response=await (environment.fetch||win.fetch.bind(win))('/api/account-connections/'+provider+'/accounts',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('status_unavailable');const data=await response.json(),accounts=Array.isArray(data.accounts)?data.accounts:null,value=accounts?(accounts.find(a=>a.phase==='connected')||accounts.find(a=>['starting','qr_ready','password_required','checking'].includes(a.phase))||accounts[0]||{phase:'disconnected'}):data;if(!stopped&&epoch===generation){renderConnectionBadge(doc,provider,value);win.StarAccountWorkspace?.renderMenu?.(doc,provider,accounts,value);}}
-  catch{if(!stopped&&epoch===generation){const value={phase:'unavailable'};renderConnectionBadge(doc,provider,value);win.StarAccountWorkspace?.renderMenu?.(doc,provider,null,value);}}
+  try{const response=await (environment.fetch||win.fetch.bind(win))('/api/account-connections/'+provider+'/accounts',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('status_unavailable');const data=await response.json(),accounts=Array.isArray(data.accounts)?data.accounts:null,value=accounts?(accounts.find(a=>a.phase==='connected')||accounts.find(a=>['starting','qr_ready','password_required','checking'].includes(a.phase))||accounts[0]||{phase:'disconnected'}):data;if(!stopped&&epoch===generation){renderConnectionBadge(doc,provider,value);renderServicePhaseBadge(doc,provider,value);win.StarAccountWorkspace?.renderMenu?.(doc,provider,accounts,value);}}
+  catch{if(!stopped&&epoch===generation){const value={phase:'unavailable'};renderConnectionBadge(doc,provider,value);renderServicePhaseBadge(doc,provider,value);win.StarAccountWorkspace?.renderMenu?.(doc,provider,null,value);}}
   finally{win.clearTimeout(timeout);if(pending.get(provider)===controller)pending.delete(provider);}
  }
  const resume=()=>{stopped=false;win.clearInterval(timer);for(const provider of providers)refresh(provider);timer=win.setInterval(()=>{if(!doc.hidden)for(const provider of providers)refresh(provider);},2500);};

@@ -374,8 +374,10 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 @keyframes source-spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){.sidebar-scroll{overflow:visible;flex:none}#source-progress{margin-top:8px}#source-progress button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-/* Подключения в шапке: только лого и название сервиса (статусы и кнопки скрыты). */
+/* Подключения в шапке: строки как у источников — лого, название, бейдж фазы. */
 #connection-actions .aw-menu-accounts,#connection-actions .aw-menu-action{display:none!important}
-#connection-actions .aw-menu-service{cursor:pointer}
-#connection-actions .aw-menu-service:hover .aw-menu-title{text-decoration:underline}
+#connection-actions .aw-menu-service{display:flex;align-items:center;gap:7px;min-height:46px;padding:9px 7px;margin:0;border:1px solid transparent;border-radius:11px;background:transparent;color:#d5d9e0;font-size:12px;line-height:1.4;cursor:pointer;white-space:normal;transition:background .2s,border-color .2s,transform .25s var(--spring)}
+#connection-actions .aw-menu-service:hover{background:#ffffff0d;border-color:#ffffff14;transform:translateX(2px)}
+#connection-actions .aw-menu-title{min-width:0;flex:1;text-align:left;font-weight:600;color:#e8ebf0}
+#connection-actions .nav-badge{margin-left:auto;flex:0 0 auto}
 
