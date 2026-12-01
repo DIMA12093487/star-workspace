@@ -56,8 +56,8 @@
           }
           catalogChannels=map;
           if(disposed)return;
-          const ref=checked.size===1?[...checked.values()][0]:null;
-          if(ref&&visibleEntries.some(e=>e.jobId===ref.job_id&&e.row.key===ref.key))renderVKRecipients();
+          renderVKRecipients();
+          renderList();
         }).catch(()=>{});
     }
     let accounts = [], activeThread = null, refreshTimer, refreshTask = null, syncBusy = false, pageHidden = false;
@@ -497,6 +497,7 @@
           entries.sort((a,b)=>{const av=value(a),bv=value(b);if(av===null)return bv===null?0:1;if(bv===null)return -1;return direction*(typeof av==='number'?av-bv:String(av).localeCompare(String(bv),'ru'));});
         }
         visibleEntries=entries;
+        loadCatalogChannels(false);
         const visibleKeys=new Set(entries.map(e=>e.row.key));let selectionPruned=false;
         for(const key of checked.keys())if(!visibleKeys.has(key)){checked.delete(key);selectionPruned=true;}
         if(selectionPruned){persistMailing();root.dispatchEvent(new win.Event('mailing-selection-change'));}
