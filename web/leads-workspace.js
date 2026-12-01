@@ -37,6 +37,29 @@
     }
     let selectedJob = historyAPI ? saved.selectedJob || null : null;
     let epoch = 0, listEpoch = 0, disposed = false, selection = options.selection, timer;
+    let catalogChannels=null,catalogFetched=0;
+    function loadCatalogChannels(force){
+      const now=Date.now();
+      if(!force&&now-catalogFetched<30000)return;
+      catalogFetched=now;
+      win.fetch('/api/messages/lead-catalog',{cache:'no-store',headers:{'X-Repustar-Request':'1'}})
+        .then(r=>r.ok?r.json():Promise.reject(new Error('catalog')))
+        .then(d=>{
+          const map=new Map();
+          for(const item of d.items||[]){
+            const ch=item.channels||{};
+            const fields=(item.edit&&item.edit.fields)||{};
+            // Карточка «Лидов» мержит правки каталога поверх каналов — здесь так же.
+            const vk=(Array.isArray(fields.vk)&&fields.vk.length)?fields.vk:(ch.vk||[]);
+            const vkc=(Array.isArray(fields.vk_community)&&fields.vk_community.length)?fields.vk_community:(ch.vk_community||[]);
+            if(vk.length||vkc.length)map.set((item.source||'')+'|'+(item.key||''),{vk,vk_community:vkc});
+          }
+          catalogChannels=map;
+          if(disposed)return;
+          const ref=checked.size===1?[...checked.values()][0]:null;
+          if(ref&&visibleEntries.some(e=>e.jobId===ref.job_id&&e.row.key===ref.key))renderVKRecipients();
+        }).catch(()=>{});
+    }
     let accounts = [], activeThread = null, refreshTimer, refreshTask = null, syncBusy = false, pageHidden = false;
     const accountLabel = id => accounts.find(a=>a.id===id)?.label || 'Сохранённый аккаунт';
     function stopRefresh(){win.clearTimeout(refreshTimer);refreshTask=null;}
@@ -386,29 +409,6 @@
         syncVkAccountCount();syncVkButton();
       }).catch(e=>{if(!disposed)vkAccountNotice.textContent=errorText(e);});
       vkDraft.addEventListener('input',()=>{channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();});
-      let catalogChannels=null,catalogFetched=0;
-      function loadCatalogChannels(force){
-        const now=Date.now();
-        if(!force&&now-catalogFetched<30000)return;
-        catalogFetched=now;
-        win.fetch('/api/messages/lead-catalog',{cache:'no-store',headers:{'X-Repustar-Request':'1'}})
-          .then(r=>r.ok?r.json():Promise.reject(new Error('catalog')))
-          .then(d=>{
-            const map=new Map();
-            for(const item of d.items||[]){
-              const ch=item.channels||{};
-              const fields=(item.edit&&item.edit.fields)||{};
-              // Карточка «Лидов» мержит правки каталога поверх каналов — здесь так же.
-              const vk=(Array.isArray(fields.vk)&&fields.vk.length)?fields.vk:(ch.vk||[]);
-              const vkc=(Array.isArray(fields.vk_community)&&fields.vk_community.length)?fields.vk_community:(ch.vk_community||[]);
-              if(vk.length||vkc.length)map.set((item.source||'')+'|'+(item.key||''),{vk,vk_community:vkc});
-            }
-            catalogChannels=map;
-            if(disposed)return;
-            const ref=checked.size===1?[...checked.values()][0]:null;
-            if(ref&&visibleEntries.some(e=>e.jobId===ref.job_id&&e.row.key===ref.key))renderVKRecipients();
-          }).catch(()=>{});
-      }
       function renderVKRecipients(){
         vkRequest=null;syncVkButton();vkLinks.replaceChildren();
         const ref=checked.size===1?[...checked.values()][0]:null;
