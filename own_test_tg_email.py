@@ -166,6 +166,7 @@ class TelegramEmailTestAdapters:
             refused=smtp.send_message(message,from_addr=own,to_addrs=[endpoint])
             evidence.update(stage='provider_receipt',error_code='provider_receipt_unconfirmed')
             if type(refused) is not dict or refused: raise OwnTestAdapterError('smtp_acceptance_unknown')
+            self._copy_to_sent(checked,message)
             # SMTP DATA acceptance is not delivery; never query the inbox.
             return dict(status='accepted',provider_message_id=str(message['Message-ID']))
         except Exception:
@@ -175,3 +176,36 @@ class TelegramEmailTestAdapters:
             if smtp is not None:
                 try: smtp.close()
                 except Exception: pass
+
+    def _copy_to_sent(self,checked,message):
+        # SMTP-сервер сам не кладёт письмо в «Отправленные» — это делает почтовый клиент
+        # (IMAP APPEND). Best effort: доставка уже состоялась, копия не может её отменить.
+        import imaplib
+        try:
+            imap=imaplib.IMAP4_SSL(checked['imap_host'],checked['imap_port'],timeout=6)
+            try:
+                imap.login(checked['email'],checked['password'])
+                folder=self._sent_folder(imap)
+                if folder is None: return
+                imap.append(folder,'\\Seen',None,message.as_bytes())
+            finally:
+                try: imap.logout()
+                except Exception: pass
+        except Exception: pass
+
+    @staticmethod
+    def _sent_folder(imap):
+        import re
+        try: typ,boxes=imap.list()
+        except Exception: return None
+        for line in boxes or []:
+            raw=line if isinstance(line,bytes) else str(line).encode('utf-8','replace')
+            if b'\\Sent' in raw:
+                m=re.search(rb'"([^"]+)"\s*$',raw) or re.search(rb'\s([^"\s]+)\s*$',raw)
+                return m.group(1) if m else None
+        for candidate in (b'Sent',b'INBOX.Sent',b'&BB4EQgQ4BDQENw=='):
+            try:
+                typ,_=imap.select(candidate,readonly=True)
+                if typ=='OK': return candidate
+            except Exception: continue
+        return None
