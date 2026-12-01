@@ -437,6 +437,7 @@
         (window.__catDbg=window.__catDbg||[]).push('end endp='+endpoints.size+' vkReq='+(vkRequest?'set':'null')+' lead='+(lead?lead.status:'none'));
       }
       root.addEventListener('mailing-vk-selection-render',renderVKRecipients);
+      root.addEventListener('mailing-selection-change',renderVKRecipients);
       vkPanel.append(vkAccountDropdown,vkSend,vkSendResult,vkLinks);composeGrid.append(vkPanel);
       vkPanel.addEventListener('mailing-channel-open',()=>{if(!vkSendBusy)recoverVK();});
       renderVKRecipients();
