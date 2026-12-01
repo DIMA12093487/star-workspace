@@ -37,11 +37,10 @@
     }
     let selectedJob = historyAPI ? saved.selectedJob || null : null;
     let epoch = 0, listEpoch = 0, disposed = false, selection = options.selection, timer;
-    let catalogChannels=null,catalogFetched=0;
     function loadCatalogChannels(force){
       const now=Date.now();
-      if(!force&&now-catalogFetched<30000)return;
-      catalogFetched=now;
+      if(!force&&catalogFresh())return;
+      win.__rwCatalogFetched=now;
       win.fetch('/api/messages/lead-catalog',{cache:'no-store',headers:{'X-Repustar-Request':'1'}})
         .then(r=>r.ok?r.json():Promise.reject(new Error('catalog')))
         .then(d=>{
@@ -54,12 +53,16 @@
             const vkc=(Array.isArray(fields.vk_community)&&fields.vk_community.length)?fields.vk_community:(ch.vk_community||[]);
             if(vk.length||vkc.length)map.set((item.source||'')+'|'+(item.key||''),{vk,vk_community:vkc});
           }
-          catalogChannels=map;
+          win.__rwCatalogChannels=map;
           if(disposed)return;
           root.dispatchEvent(new win.Event('mailing-vk-selection-render'));
           renderList();
         }).catch(()=>{});
     }
+    // Каталог правок карточек хранится на window: страница может держать
+    // несколько экземпляров воркспейса, данные должны быть общими.
+    const catalogGet=()=>win.__rwCatalogChannels||null;
+    const catalogFresh=()=>Date.now()-(win.__rwCatalogFetched||0)<30000;
     let accounts = [], activeThread = null, refreshTimer, refreshTask = null, syncBusy = false, pageHidden = false;
     const accountLabel = id => accounts.find(a=>a.id===id)?.label || 'Сохранённый аккаунт';
     function stopRefresh(){win.clearTimeout(refreshTimer);refreshTask=null;}
@@ -410,6 +413,7 @@
       }).catch(e=>{if(!disposed)vkAccountNotice.textContent=errorText(e);});
       vkDraft.addEventListener('input',()=>{channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();});
       function renderVKRecipients(){
+        (window.__catDbg=window.__catDbg||[]).push('enter map='+(catalogChannels?catalogChannels.size:'null'));
         vkRequest=null;syncVkButton();vkLinks.replaceChildren();
         const ref=checked.size===1?[...checked.values()][0]:null;
         if(!ref)return;
@@ -417,7 +421,7 @@
         if(!entry)return;
         loadCatalogChannels(false);
         const lead=leadFor(entry);
-        const catalog=catalogChannels?catalogChannels.get((entry.row.source||'')+'|'+(entry.row.key||'')):null;
+        const catalog=catalogGet()?catalogGet().get((entry.row.source||'')+'|'+(entry.row.key||'')):null;
         const typed=historyAPI.typedContacts(catalog?{...entry.row,vk:catalog.vk,vk_community:catalog.vk_community}:(lead||entry.row));
         const endpoints=new Map();
         for(const raw of [...typed.vk,...typed.vk_community]){
@@ -430,6 +434,7 @@
         if(!endpoints.size){(window.__catDbg=window.__catDbg||[]).push('miss: key='+((entry.row.source||'')+'|'+(entry.row.key||''))+' mapSize='+(catalogChannels?catalogChannels.size:'null')+' hasLead='+!!lead);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
         else if(endpoints.size>1)vkLinks.textContent='У компании несколько контактов VK. Получатель неоднозначен.';
         else if(lead&&!vkRequest)vkLinks.textContent='Для этой компании отправка запрещена.';
+        (window.__catDbg=window.__catDbg||[]).push('end endp='+endpoints.size+' vkReq='+(vkRequest?'set':'null')+' lead='+(lead?lead.status:'none'));
       }
       root.addEventListener('mailing-vk-selection-render',renderVKRecipients);
       vkPanel.append(vkAccountDropdown,vkSend,vkSendResult,vkLinks);composeGrid.append(vkPanel);
@@ -517,7 +522,7 @@
           const rating=el('div',undefined,'lw-rating');rating.append(el('strong',historyAPI.ratingLabel(r.rating)),el('small','Отзывов: '+(r.rating===0&&r.reviews===0?'не проверено':r.reviews??'—')));
           const branches=el('div',undefined,'lw-branches');branches.append(el('strong',historyAPI.branchCountLabel(r)));if(r.city)branches.append(el('small',r.branch_scope==='moscow_region'?'Москва и МО':r.city));
           const contacts=el('div',undefined,'lw-contacts');
-          const catalogRow=catalogChannels?catalogChannels.get((r.source||'')+'|'+(r.key||'')):null;
+          const catalogRow=catalogGet()?catalogGet().get((r.source||'')+'|'+(r.key||'')):null;
           contactItems(contacts,catalogRow?{...r,vk:catalogRow.vk,vk_community:catalogRow.vk_community}:(lead||r));
           if(!contacts.childElementCount)contacts.append(el('small','Контакты не найдены'));
           const business=el('div',undefined,'lw-row-business');business.append(el('span',STATUS[lead?.status||'new']),el('small','Приоритет: '+['Обычный','Низкий','Высокий','Срочный'][lead?.priority||0]),el('small',replyLabel(lead?.reply)));
