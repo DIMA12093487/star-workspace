@@ -56,7 +56,7 @@
           }
           catalogChannels=map;
           if(disposed)return;
-          renderVKRecipients();
+          try{renderVKRecipients();}catch(_){/* VK-панель может быть в другом блоке видимости */}
           renderList();
         }).catch(()=>{});
     }
