@@ -516,7 +516,8 @@
           const rating=el('div',undefined,'lw-rating');rating.append(el('strong',historyAPI.ratingLabel(r.rating)),el('small','Отзывов: '+(r.rating===0&&r.reviews===0?'не проверено':r.reviews??'—')));
           const branches=el('div',undefined,'lw-branches');branches.append(el('strong',historyAPI.branchCountLabel(r)));if(r.city)branches.append(el('small',r.branch_scope==='moscow_region'?'Москва и МО':r.city));
           const contacts=el('div',undefined,'lw-contacts');
-          contactItems(contacts,r);
+          const catalogRow=catalogChannels?catalogChannels.get((r.source||'')+'|'+(r.key||'')):null;
+          contactItems(contacts,catalogRow?{...r,vk:catalogRow.vk,vk_community:catalogRow.vk_community}:(lead||r));
           if(!contacts.childElementCount)contacts.append(el('small','Контакты не найдены'));
           const business=el('div',undefined,'lw-row-business');business.append(el('span',STATUS[lead?.status||'new']),el('small','Приоритет: '+['Обычный','Низкий','Высокий','Срочный'][lead?.priority||0]),el('small',replyLabel(lead?.reply)));
           if(r.contact_name||r.username)company.append(el('small',r.contact_name||r.username));
