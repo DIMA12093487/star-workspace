@@ -374,5 +374,7 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 @keyframes source-spin{to{transform:rotate(360deg)}}
 @media(max-width:900px){.sidebar-scroll{overflow:visible;flex:none}#source-progress{margin-top:8px}#source-progress button{min-height:44px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* Статусы сервисов в шапке скрыты целиком. */
+.sidebar-connections{display:none!important}
 /* Подключения в шапке: те же кнопки, что у источников (стили .nav-dropdown-list button). */
 
