@@ -378,4 +378,7 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 .header-connections-summary .connection-summary-item{display:inline-flex;align-items:center;gap:6px}
 .header-connections-summary .connection-summary-item .source-logo{width:14px;height:14px;margin-right:0}
 /* Подключения в шапке: те же кнопки, что у источников (стили .nav-dropdown-list button). */
+#workspace-sidebar .nav-dropdown-list button>span:not(.nav-badge),
+#connection-actions button>span:not(.nav-badge){text-align:left;min-width:0;white-space:normal}
+#connection-actions button{justify-content:flex-start;gap:8px}
 
