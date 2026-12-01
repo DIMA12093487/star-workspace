@@ -397,7 +397,11 @@
             const map=new Map();
             for(const item of d.items||[]){
               const ch=item.channels||{};
-              if((ch.vk&&ch.vk.length)||(ch.vk_community&&ch.vk_community.length))map.set((item.source||'')+'|'+(item.key||''),{vk:ch.vk||[],vk_community:ch.vk_community||[]});
+              const fields=(item.edit&&item.edit.fields)||{};
+              // Карточка «Лидов» мержит правки каталога поверх каналов — здесь так же.
+              const vk=(Array.isArray(fields.vk)&&fields.vk.length)?fields.vk:(ch.vk||[]);
+              const vkc=(Array.isArray(fields.vk_community)&&fields.vk_community.length)?fields.vk_community:(ch.vk_community||[]);
+              if(vk.length||vkc.length)map.set((item.source||'')+'|'+(item.key||''),{vk,vk_community:vkc});
             }
             catalogChannels=map;
             if(disposed)return;
