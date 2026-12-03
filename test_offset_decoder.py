@@ -17,7 +17,7 @@ class OffsetDecoder(unittest.TestCase):
    self.assertEqual(list(m.p.objects(text)),[{'type':'business','id':'101'}])
   self.assertEqual(observed,[text.index('{')])
  def test_recorded_page_emits_same_objects_as_original_parser(self):
-  spec=importlib.util.spec_from_file_location('TESTONLY_original_parser','C:/Users/coolf/tguserbot/lead_search_pipeline.py');old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
+  spec=importlib.util.spec_from_file_location('TESTONLY_original_parser',str(Path(__file__).resolve().parent/'vendor'/'lead_search_pipeline.py'));assert spec is not None and spec.loader is not None;old=importlib.util.module_from_spec(spec);spec.loader.exec_module(old)
   f=Path('.runtime/evidence/7aa32471bada44cbbfd19291582c6c1d/4f78d1e3205a7a81c34e.html')
   if not f.exists():self.skipTest('captured source not present')
   text=f.read_text(encoding='utf-8');self.assertEqual(list(m.p.objects(text)),list(old.objects(text)))

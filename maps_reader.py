@@ -5,7 +5,11 @@ import re
 import copy
 from pathlib import Path
 
-_spec=importlib.util.spec_from_file_location('public_maps_helpers','C:/Users/coolf/tguserbot/lead_search_pipeline.py')
+_pipeline_candidates=[Path('C:/Users/coolf/tguserbot/lead_search_pipeline.py'),Path(__file__).resolve().parent/'vendor'/'lead_search_pipeline.py']
+_pipeline_path=next((c for c in _pipeline_candidates if c.exists()),None)
+if _pipeline_path is None:
+    raise RuntimeError('lead_search_pipeline.py не найден: ни C:/Users/coolf/tguserbot/, ни vendor/ в проекте')
+_spec=importlib.util.spec_from_file_location('public_maps_helpers',str(_pipeline_path))
 p=importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(p)
 from page_validation import assert_public_page
