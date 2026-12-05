@@ -792,6 +792,7 @@ STATIC_ROUTES={
     '/':('simple-parser.html','text/html; charset=utf-8'),
     '/simple-parser.js':('simple-parser.js','text/javascript; charset=utf-8'),
     '/simple-parser.css':('simple-parser.css','text/css; charset=utf-8'),
+    '/mailing-settings.js':('mailing-settings.js','text/javascript; charset=utf-8'),
     '/workspace':('index.html','text/html; charset=utf-8'),
     '/search':('index.html','text/html; charset=utf-8'),
     '/app.js':('app.js','text/javascript; charset=utf-8'),
@@ -889,6 +890,10 @@ class Handler(BaseHTTPRequestHandler):
                 if self.path=='/api/mailings/ai-settings':
                     from ai_settings_api import handle as _ai_settings
                     status,data=_ai_settings(self.command,self.path,self.body() if write else None,settings_path=store.path/'ai-settings.json')
+                    return self.reply(status,data)
+                if self.path=='/api/mailings/settings':
+                    from mailing_settings_api import handle as _mailing_settings
+                    status,data=_mailing_settings(self.command,self.path,payload,settings_path=store.path/'mailing-settings.json')
                     return self.reply(status,data)
                 status,data=self.server.mailings_api.handle(self.command,self.path,payload)
                 return self.reply(status,data)

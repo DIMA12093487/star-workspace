@@ -384,3 +384,30 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 #workspace-sidebar .nav-dropdown-list a>span:not(.nav-badge),
 #connection-actions button>span:not(.nav-badge){text-align:left;min-width:0;white-space:normal}
 
+
+/* Настройки рассылки: кнопка над статусами + окно настроек + подсказки слотов */
+#workspace-sidebar .ms-open-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:var(--foreground);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+#workspace-sidebar .ms-open-btn:hover{background:rgba(255,255,255,.06)}
+#workspace-sidebar .ms-open-btn .source-logo{width:22px;height:22px;flex:0 0 auto}
+.ms-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:24px}
+.ms-card{width:min(720px,96vw);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--foreground)}
+.ms-card h3{margin:0 0 14px;font-size:18px}
+.ms-card h4{margin:18px 0 8px;font-size:13px;color:var(--muted)}
+.ms-threshold-row{display:flex;align-items:center;gap:10px;font-size:14px}
+.ms-threshold-row input{width:90px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.ms-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.ms-template{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;position:relative}
+.ms-template .ms-t-title{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;margin-bottom:8px}
+.ms-template .ms-t-cond{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;margin-bottom:8px}
+.ms-template .ms-t-text{width:100%;min-height:110px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;resize:vertical}
+.ms-template .ms-t-del{margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.ms-template .ms-t-del:hover{color:var(--foreground)}
+#ms-add-template,#ms-save{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--foreground);cursor:pointer;margin-top:8px}
+#ms-save{background:var(--accent);border-color:var(--accent);color:#14161a;font-weight:600}
+.ms-actions{display:flex;gap:10px;margin-top:14px}
+.ms-status{margin-top:10px;font-size:13px;color:var(--muted);min-height:18px}
+.ms-suggest{position:absolute;z-index:70;min-width:280px;max-width:420px;max-height:240px;overflow:auto;background:#1a1e24;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.55);font-size:13px}
+.ms-suggest-item{display:flex;gap:10px;align-items:baseline;padding:8px 12px;cursor:pointer}
+.ms-suggest-item.active,.ms-suggest-item:hover{background:rgba(255,255,255,.08)}
+.ms-suggest-item b{font-weight:600;white-space:nowrap}
+.ms-suggest-item small{color:var(--muted)}
