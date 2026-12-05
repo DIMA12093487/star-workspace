@@ -386,11 +386,13 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 
 
 /* Настройки рассылки: кнопка над статусами + окно настроек + подсказки слотов */
+#ms-open-mailing-bottom,#workspace-sidebar .ms-bottom{margin-top:auto}
+#workspace-sidebar .sidebar-connections{margin-top:0}
 #workspace-sidebar .ms-open-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:var(--foreground);font:inherit;font-size:14px;cursor:pointer;text-align:left}
 #workspace-sidebar .ms-open-btn:hover{background:rgba(255,255,255,.06)}
 #workspace-sidebar .ms-open-btn .source-logo{width:22px;height:22px;flex:0 0 auto}
 .ms-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:24px}
-.ms-card{width:min(720px,96vw);max-height:86vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--foreground)}
+.ms-card{width:min(720px,96vw);max-height:86vh;overflow:auto;background:#11171c;border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--foreground)}
 .ms-card h3{margin:0 0 14px;font-size:18px}
 .ms-card h4{margin:18px 0 8px;font-size:13px;color:var(--muted)}
 .ms-threshold-row{display:flex;align-items:center;gap:10px;font-size:14px}
