@@ -210,6 +210,60 @@
     }
   }
 
+  // --- Страница /templates (Инструменты → Шаблоны) ---
+
+  function mountPage(doc, opts) {
+    var root = opts.root;
+    root.innerHTML =
+      '<div class="ms-page">' +
+      '<label class="ms-threshold-row">Считать точку «плохой» при рейтинге ниже <input id="mt-page-threshold" type="number" step="0.1" min="1" max="4.9"></label>' +
+      '<p class="ms-hint">Порог влияет на слоты [плохие], [плохие N], [худшая].</p>' +
+      '<h4 class="ms-page-h4">Шаблоны</h4>' +
+      '<div id="mt-page-templates"></div>' +
+      '<button id="mt-page-add" type="button">+ Добавить шаблон</button>' +
+      '<div class="ms-actions"><button id="mt-page-save" type="button">Сохранить</button></div>' +
+      '<div id="mt-page-status" class="ms-status" role="status"></div>' +
+      '</div>';
+    var statusEl = root.querySelector('#mt-page-status');
+    var list = root.querySelector('#mt-page-templates');
+    var threshold = root.querySelector('#mt-page-threshold');
+
+    function load() {
+      statusEl.textContent = 'Загружаю…';
+      fetchSettings().then(function (s) {
+        threshold.value = s.rating_bad_below;
+        list.innerHTML = '';
+        (s.templates || []).forEach(function (t) { list.appendChild(templateBox(t)); });
+        statusEl.textContent = '';
+      }).catch(function () { statusEl.textContent = 'Не удалось загрузить шаблоны'; });
+    }
+
+    root.querySelector('#mt-page-add').addEventListener('click', function () { list.appendChild(templateBox({})); });
+    root.querySelector('#mt-page-save').addEventListener('click', function () {
+      statusEl.textContent = 'Сохраняю…';
+      var templates = Array.prototype.map.call(list.querySelectorAll('.ms-template'), function (box) {
+        return {
+          id: box.dataset.id || '',
+          title: box.querySelector('.ms-t-title').value,
+          condition: box.querySelector('.ms-t-cond').value,
+          text: box.querySelector('.ms-t-text').value
+        };
+      });
+      pushSettings({ rating_bad_below: threshold.value, templates: templates })
+        .then(function (res) {
+          if (!res.ok) { statusEl.textContent = 'Ошибка: ' + ((res.j && res.j.error) || 'не сохранено'); return; }
+          threshold.value = res.j.rating_bad_below;
+          list.innerHTML = '';
+          (res.j.templates || []).forEach(function (t) { list.appendChild(templateBox(t)); });
+          statusEl.textContent = 'Сохранено ✓';
+        })
+        .catch(function () { statusEl.textContent = 'Ошибка сети — не сохранено'; });
+    });
+    load();
+  }
+
+  window.RepustarMailingTemplates = { mount: mountPage };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

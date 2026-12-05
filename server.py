@@ -769,7 +769,7 @@ WORKSPACE_PAGE_ROUTES=tuple(
     base+suffix
     for base in ('/yandex-maps-parser','/google-maps-parser','/2gis-parser','/avito-parser','/telegram-parser','/web-yandex-parser','/web-google-parser')
     for suffix in ('','/history','/console')
-)+('/connections/telegram','/connections/whatsapp','/connections/email','/connections/vk','/mailings','/messages','/leads')
+)+('/connections/telegram','/connections/whatsapp','/connections/email','/connections/vk','/mailings','/messages','/leads','/templates')
 
 STATIC_ROUTES={
     **{path:('simple-parser.html','text/html; charset=utf-8') for path in WORKSPACE_PAGE_ROUTES},

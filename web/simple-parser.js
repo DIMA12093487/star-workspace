@@ -562,7 +562,8 @@ const workspaceRoutes=Object.freeze(Object.fromEntries([
  ...['telegram','whatsapp','email','vk'].map(provider=>['/connections/'+provider,Object.freeze({type:'connections',provider})]),
  ['/mailings',Object.freeze({type:'mailings'})],
  ['/messages',Object.freeze({type:'messages'})],
- ['/leads',Object.freeze({type:'lead-catalog'})]
+ ['/leads',Object.freeze({type:'lead-catalog'})],
+ ['/templates',Object.freeze({type:'templates'})]
 ]));
 function savedProvider(win){try{const value=win.localStorage.getItem('repustar.simple.provider');if(Object.hasOwn(sourcePaths,value))return value;}catch{}return 'yandex';}
 function sourcePath(provider,view='companies'){return sourcePaths[provider]+(view==='companies'?'':'/'+view);}
@@ -837,6 +838,13 @@ function mountMailingsPage(doc){
  if(!win.RepustarLeads){root.textContent='Не удалось загрузить лиды. Обновите страницу.';return;}
  win.RepustarLeads.mount(doc,{root,historyAPI:win.SimpleParser,backUrl:sourcePath(savedProvider(win))});
 }
+function mountTemplatesPage(doc){
+ const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='templates';workspace.className='workspace-page templates-page';doc.body.append(workspace);
+ mountWorkspaceChrome(doc,workspace,'Шаблоны','workspace');
+ doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
+ doc.title='Шаблоны · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
+ if(win.RepustarMailingTemplates)win.RepustarMailingTemplates.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить шаблоны. Обновите страницу.';
+}
 function mount(doc,environment={}){
  const win=environment.window||doc.defaultView,$=id=>doc.getElementById(id);
  const initialRoute=canonicalWorkspaceRoute(win);
@@ -844,6 +852,7 @@ function mount(doc,environment={}){
  if(initialRoute?.type==='connections'){mountAccountConnections(doc);return;}
  if(initialRoute?.type==='mailings'){mountMailingsPage(doc);return;}
  if(initialRoute?.type==='messages'){mountMessagesPage(doc);return;}
+ if(initialRoute?.type==='templates'){mountTemplatesPage(doc);return;}
  const leadMode=initialRoute?.type==='lead-catalog';
 
  let storage;try{storage=win.localStorage;}catch{storage=null;}
