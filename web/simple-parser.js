@@ -563,7 +563,8 @@ const workspaceRoutes=Object.freeze(Object.fromEntries([
  ['/mailings',Object.freeze({type:'mailings'})],
  ['/messages',Object.freeze({type:'messages'})],
  ['/leads',Object.freeze({type:'lead-catalog'})],
- ['/templates',Object.freeze({type:'templates'})]
+ ['/templates',Object.freeze({type:'templates'})],
+ ['/settings',Object.freeze({type:'settings'})]
 ]));
 function savedProvider(win){try{const value=win.localStorage.getItem('repustar.simple.provider');if(Object.hasOwn(sourcePaths,value))return value;}catch{}return 'yandex';}
 function sourcePath(provider,view='companies'){return sourcePaths[provider]+(view==='companies'?'':'/'+view);}
@@ -845,6 +846,13 @@ function mountTemplatesPage(doc){
  doc.title='Шаблоны · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarMailingTemplates)win.RepustarMailingTemplates.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить шаблоны. Обновите страницу.';
 }
+function mountSettingsPage(doc){
+ const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='settings-page';workspace.className='workspace-page settings-page';doc.body.append(workspace);
+ mountWorkspaceChrome(doc,workspace,'Настройки','workspace');
+ doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
+ doc.title='Настройки · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
+ if(win.RepustarMailingSettings)win.RepustarMailingSettings.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки. Обновите страницу.';
+}
 function mount(doc,environment={}){
  const win=environment.window||doc.defaultView,$=id=>doc.getElementById(id);
  const initialRoute=canonicalWorkspaceRoute(win);
@@ -853,6 +861,7 @@ function mount(doc,environment={}){
  if(initialRoute?.type==='mailings'){mountMailingsPage(doc);return;}
  if(initialRoute?.type==='messages'){mountMessagesPage(doc);return;}
  if(initialRoute?.type==='templates'){mountTemplatesPage(doc);return;}
+ if(initialRoute?.type==='settings'){mountSettingsPage(doc);return;}
  const leadMode=initialRoute?.type==='lead-catalog';
 
  let storage;try{storage=win.localStorage;}catch{storage=null;}

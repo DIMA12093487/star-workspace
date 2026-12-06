@@ -44,27 +44,41 @@
     }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); });
   }
 
-  function openSettings() {
-    settingsModal.hidden = false;
-    var statusEl = $('ms-status');
-    statusEl.textContent = 'Загружаю…';
-    fetchSettings().then(function (s) {
-      $('ms-threshold').value = s.rating_bad_below;
-      statusEl.textContent = '';
-    }).catch(function () { statusEl.textContent = 'Не удалось загрузить настройки'; });
+  function mountSettings(doc, opts) {
+    var root = opts.root;
+    root.innerHTML =
+      '<div class="ms-page">' +
+      '<label class="ms-threshold-row">Считать точку «плохой» при рейтинге ниже <input id="sp-threshold" type="number" step="0.1" min="1" max="4.9"></label>' +
+      '<p class="ms-hint">Порог влияет на слоты [плохие], [плохие N], [худшая]: например, при 3.5 точка с рейтингом 3.2 — плохая.</p>' +
+      '<p class="ms-hint">Шаблоны писем настраиваются в Инструментах → «Шаблоны».</p>' +
+      '<div class="ms-actions"><button id="sp-save" type="button">Сохранить</button></div>' +
+      '<div id="sp-status" class="ms-status" role="status"></div>' +
+      '</div>';
+    var statusEl = root.querySelector('#sp-status');
+    var threshold = root.querySelector('#sp-threshold');
+
+    function load() {
+      statusEl.textContent = 'Загружаю…';
+      fetchSettings().then(function (s) {
+        threshold.value = s.rating_bad_below;
+        statusEl.textContent = '';
+      }).catch(function () { statusEl.textContent = 'Не удалось загрузить настройки'; });
+    }
+
+    root.querySelector('#sp-save').addEventListener('click', function () {
+      statusEl.textContent = 'Сохраняю…';
+      pushSettings({ rating_bad_below: threshold.value })
+        .then(function (res) {
+          if (!res.ok) { statusEl.textContent = 'Ошибка: ' + ((res.j && res.j.error) || 'не сохранено'); return; }
+          threshold.value = res.j.rating_bad_below;
+          statusEl.textContent = 'Сохранено ✓';
+        })
+        .catch(function () { statusEl.textContent = 'Ошибка сети — не сохранено'; });
+    });
+    load();
   }
 
-  function saveSettings() {
-    var statusEl = $('ms-status');
-    statusEl.textContent = 'Сохраняю…';
-    pushSettings({ rating_bad_below: $('ms-threshold').value })
-      .then(function (res) {
-        if (!res.ok) { statusEl.textContent = 'Ошибка: ' + ((res.j && res.j.error) || 'не сохранено'); return; }
-        $('ms-threshold').value = res.j.rating_bad_below;
-        statusEl.textContent = 'Сохранено ✓';
-      })
-      .catch(function () { statusEl.textContent = 'Ошибка сети — не сохранено'; });
-  }
+  window.RepustarMailingSettings = { mount: mountSettings };
 
   function templateBox(t) {
     var box = document.createElement('div');
@@ -193,23 +207,6 @@
     area.addEventListener('blur', function () { setTimeout(hideSuggest, 150); });
   }
 
-  function init() {
-    settingsModal = $('mailing-settings-modal');
-    templatesModal = $('mailing-templates-modal');
-    if (!settingsModal) return;
-    $('open-mailing-settings').addEventListener('click', openSettings);
-    $('ms-close').addEventListener('click', function () { settingsModal.hidden = true; hideSuggest(); });
-    $('ms-save').addEventListener('click', saveSettings);
-    settingsModal.addEventListener('mousedown', function (e) { if (e.target === settingsModal) { settingsModal.hidden = true; hideSuggest(); } });
-    if (templatesModal) {
-      $('open-mailing-templates').addEventListener('click', openTemplates);
-      $('mt-close').addEventListener('click', function () { templatesModal.hidden = true; hideSuggest(); });
-      $('mt-add-template').addEventListener('click', function () { $('mt-templates').appendChild(templateBox({})); });
-      $('mt-save').addEventListener('click', saveTemplates);
-      templatesModal.addEventListener('mousedown', function (e) { if (e.target === templatesModal) { templatesModal.hidden = true; hideSuggest(); } });
-    }
-  }
-
   // --- Страница /templates (Инструменты → Шаблоны) ---
 
   function mountPage(doc, opts) {
@@ -263,7 +260,4 @@
   }
 
   window.RepustarMailingTemplates = { mount: mountPage };
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
 })();
