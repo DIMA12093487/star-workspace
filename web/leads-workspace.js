@@ -325,6 +325,22 @@
           if(!templateName.value.trim()||!text.value.trim()){message.textContent='Укажите название и текст шаблона';return;}
           saveTemplate.disabled=true;try{const item=await mailingRequest('/templates','POST',{channel,name:templateName.value.trim(),text:text.value,...(subject?{subject:subject.value}:{})});if(disposed)return;templates.push(item);templateName.value='';renderTemplates();message.textContent='';}catch(e){message.textContent=errorText(e);}finally{saveTemplate.disabled=false;}
         });saveTemplate.dataset.action='save-template';templateBox.append(saveTemplate,catalog,message);
+        const offerBox=el('details',undefined,'mw-template-box');offerBox.append(el('summary','Персональный шаблон (слоты)'));
+        const offerSelect=el('select');offerSelect.setAttribute('aria-label','Шаблон со слотами');offerBox.append(offerSelect);
+        const offerApply=button('Применить к выбранной точке',async()=>{
+          const ref=checked.size?[...checked.values()][0]:null;
+          if(!ref){message.textContent='Выбери точку в списке выше — шаблон подставит её данные.';return;}
+          if(!offerSelect.value){message.textContent='Выбери шаблон из списка';return;}
+          if(checked.size>1)message.textContent='Точек выбрано несколько: применяю к первой выбранной.';
+          offerApply.disabled=true;
+          try{const res=await mailingRequest('/apply-template','POST',{template_id:offerSelect.value,job_id:ref.job_id,key:ref.key});if(disposed)return;text.value=res.text;channelDrafts[channel]=text.value;templateId=null;persistMailing();invalidate();message.textContent='Слоты подставлены для «'+(res.name||'точки')+'». Проверь текст и отправляй.';}
+          catch(e){message.textContent=errorText(e);}finally{offerApply.disabled=false;}
+        });offerBox.append(offerSelect,offerApply);
+        fetch('/api/mailings/settings',{headers:{'X-Repustar-Request':'1'}}).then(r=>r.json()).then(s=>{
+          offerSelect.replaceChildren();for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;offerSelect.append(o);}
+          if(!offerSelect.children.length){const o=el('option','Нет шаблонов');o.value='';offerSelect.append(o);offerApply.disabled=true;}
+        }).catch(()=>{offerBox.append(el('p','Не удалось загрузить шаблоны','lw-muted'));});
+        panel.append(offerBox);
         const {dropdown:accountDropdown,list:accountBox,sync:syncAccountCount}=composeAccounts();
         const accountNotice=el('p','Загрузка аккаунтов…','mw-account-notice lw-muted');accountBox.append(accountNotice);panel.append(accountDropdown);
         accountLoad.then(error=>{if(disposed)return;accountNotice.textContent=error||'';const items=mailingAccounts.filter(a=>a.provider===channel);if(!items.length&&!error)accountNotice.textContent='Для канала нет сохранённых аккаунтов';for(const a of items){const label=el('label'),input=el('input');input.type='checkbox';input.dataset.accountId=a.id;input.checked=(channelAccounts[channel]||[]).includes(a.id);input.disabled=!a.connected&&!a.test_outbound_ready;label.append(input,el('span',a.label+' · '+(a.test_outbound_ready?'только РепуСтар — тест':!a.connected?'не подключён':a.outbound_allowed?'отправка доступна':'отправка отключена')));input.addEventListener('change',()=>{channelAccounts[channel]=[...accountBox.querySelectorAll('input:checked:not(:disabled)')].map(n=>n.dataset.accountId);persistMailing();invalidate();});accountBox.append(label);}syncAccountCount();syncStart();});
@@ -372,6 +388,20 @@
       const vkPanel=el('section',undefined,'mw-compose');vkPanel.dataset.channel='vk';
       const vkHeader=el('header');vkHeader.append(el('h2','VK'));vkPanel.append(vkHeader);
       const vkDraft=field(vkPanel,'Текст обращения','compose_vk',channelDrafts.vk||'','textarea');
+      const vkOfferBox=el('details',undefined,'mw-template-box');vkOfferBox.append(el('summary','Персональный шаблон (слоты)'));
+      const vkOfferSelect=el('select');vkOfferSelect.setAttribute('aria-label','Шаблон со слотами для VK');vkOfferBox.append(vkOfferSelect);
+      const vkOfferApply=button('Применить к выбранной точке',async()=>{
+        if(!vkRequest){vkOfferBox.append(el('p','Выбери одну точку с VK в списке выше.','lw-muted'));return;}
+        if(!vkOfferSelect.value){vkOfferBox.append(el('p','Выбери шаблон из списка.','lw-muted'));return;}
+        vkOfferApply.disabled=true;
+        try{const res=await mailingRequest('/apply-template','POST',{template_id:vkOfferSelect.value,job_id:vkRequest.ref.job_id,key:vkRequest.ref.key});if(disposed)return;vkDraft.value=res.text;channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();vkSendResult.textContent='Слоты подставлены для «'+(res.name||'точки')+'». Проверь текст и подтверждай отправку.';}
+        catch(e){vkSendResult.textContent=errorText(e);}finally{vkOfferApply.disabled=false;}
+      });vkOfferBox.append(vkOfferSelect,vkOfferApply);
+      fetch('/api/mailings/settings',{headers:{'X-Repustar-Request':'1'}}).then(r=>r.json()).then(s=>{
+        vkOfferSelect.replaceChildren();for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;vkOfferSelect.append(o);}
+        if(!vkOfferSelect.children.length){const o=el('option','Нет шаблонов');o.value='';vkOfferApply.disabled=true;}
+      }).catch(()=>{});
+      vkPanel.append(vkOfferBox);
       const vkOverLimit=composeCounter(vkDraft,2000),vkLinks=el('div',undefined,'mw-preview');
       const vkSendResult=el('p',undefined,'mw-preview');vkSendResult.setAttribute('role','status');
       const {dropdown:vkAccountDropdown,list:vkAccounts,sync:syncVkAccountCount}=composeAccounts();

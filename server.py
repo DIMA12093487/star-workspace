@@ -895,6 +895,10 @@ class Handler(BaseHTTPRequestHandler):
                     from mailing_settings_api import handle as _mailing_settings
                     status,data=_mailing_settings(self.command,self.path,payload,settings_path=store.path/'mailing-settings.json')
                     return self.reply(status,data)
+                if self.path=='/api/mailings/apply-template':
+                    from offer_apply_api import handle as _offer_apply
+                    status,data=_offer_apply(self.command,self.path,payload,resolver=store.get,settings_path=store.path/'mailing-settings.json',lead_db=store.path/'lead-workspace.sqlite3',contact_facts=self.server.mailing_contact_facts)
+                    return self.reply(status,data)
                 status,data=self.server.mailings_api.handle(self.command,self.path,payload)
                 return self.reply(status,data)
             if self.path in ('/api/messages/history','/api/messages/history/import'):

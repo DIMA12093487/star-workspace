@@ -75,6 +75,11 @@ class Slots(unittest.TestCase):
         f['points'] = [{'address': 'ул. Ленина, 5', 'rating': 4.8, 'reviews': 10}]
         self.assertEqual(render_template('минусы: [плохие]', f), 'минусы:')
 
+    def test_point_without_address_shows_rating_only(self):
+        f = facts()
+        f['points'] = [{'address': '', 'rating': 2.9, 'reviews': 4}]
+        self.assertEqual(render_template('слабое место: [худшая]', f), 'слабое место: 2.9')
+
 
 if __name__ == '__main__':
     unittest.main()

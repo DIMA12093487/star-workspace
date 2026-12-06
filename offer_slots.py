@@ -18,7 +18,10 @@ def _fmt_point(point):
     rating_text = f'{rating:.1f}'.rstrip('0').rstrip('.')
     if rating_text.endswith('.0'):
         rating_text = rating_text[:-2]
-    return f"{point.get('address', '')} — {rating_text}"
+    address = (point.get('address') or '').strip()
+    if not address:
+        return rating_text
+    return f'{address} — {rating_text}'
 
 
 def _sorted_bad(points, threshold):
