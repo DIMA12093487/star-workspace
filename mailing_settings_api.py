@@ -15,25 +15,20 @@ import uuid
 from account_cache import atomic_write
 from offer_slots import DEFAULT_THRESHOLD
 
-CONDITIONS = ("site", "no_site", "social", "universal")
-
 DEFAULT_TEMPLATES = [
     {
         "id": "tpl-universal",
         "title": "Универсальный",
-        "condition": "universal",
         "text": "Здравствуйте! Проверил [название] в картах: [адрес] — рейтинг [рейтинг] при [отзывы] отзывах, всего [точек] точек. Помогаю бизнесу поднимать рейтинги и заявки. Интересно?",
     },
     {
         "id": "tpl-no-site",
         "title": "Нет сайта",
-        "condition": "no_site",
         "text": "Здравствуйте! У [название] нет сайта, клиенты приходят только из карт. Одна просадка рейтинга — и поток обрывается. Помогаю закрывать этот риск.",
     },
     {
         "id": "tpl-bad-points",
         "title": "Есть плохие точки",
-        "condition": "universal",
         "text": "Здравствуйте! Посмотрел [название]: [плохие 3] — рейтинг ниже нормы при [отзывы] отзывах. Занимаюсь такими ситуациями: точки возвращаются к 4+. Интересно?",
     },
 ]
@@ -57,11 +52,9 @@ def _norm_templates(templates):
         text = (item.get("text") or "").strip()
         if not text:
             continue
-        condition = (item.get("condition") or "universal").strip()
         out.append({
             "id": (item.get("id") or f"tpl-{uuid.uuid4().hex[:8]}").strip()[:64],
             "title": (item.get("title") or "Шаблон").strip()[:80],
-            "condition": condition if condition in CONDITIONS else "universal",
             "text": text[:4000],
         })
     return out or list(DEFAULT_TEMPLATES)

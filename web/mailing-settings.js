@@ -24,8 +24,6 @@
     ['дата', 'сегодняшняя дата']
   ];
 
-  var CONDITIONS = [['universal', 'Всегда'], ['site', 'Если есть сайт'], ['no_site', 'Если НЕТ сайта'], ['social', 'Если только соцсети']];
-
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
@@ -83,13 +81,10 @@
   function templateBox(t) {
     var box = document.createElement('div');
     box.className = 'ms-template';
-    var opts = CONDITIONS.map(function (c) { return '<option value="' + c[0] + '">' + c[1] + '</option>'; }).join('');
     box.innerHTML =
       '<input class="ms-t-title" placeholder="Название шаблона" value="' + esc((t && t.title) || '') + '">' +
-      '<select class="ms-t-cond">' + opts + '</select>' +
       '<textarea class="ms-t-text" placeholder="Текст письма, внутри — слоты: наберите ["></textarea>' +
       '<button class="ms-t-del" type="button">Удалить</button>';
-    box.querySelector('.ms-t-cond').value = (t && t.condition) || 'universal';
     box.querySelector('.ms-t-text').value = (t && t.text) || '';
     box.dataset.id = (t && t.id) || '';
     box.querySelector('.ms-t-del').addEventListener('click', function () { box.remove(); hideSuggest(); });
@@ -116,7 +111,6 @@
       return {
         id: box.dataset.id || '',
         title: box.querySelector('.ms-t-title').value,
-        condition: box.querySelector('.ms-t-cond').value,
         text: box.querySelector('.ms-t-text').value
       };
     });
@@ -238,7 +232,6 @@
         return {
           id: box.dataset.id || '',
           title: box.querySelector('.ms-t-title').value,
-          condition: box.querySelector('.ms-t-cond').value,
           text: box.querySelector('.ms-t-text').value
         };
       });

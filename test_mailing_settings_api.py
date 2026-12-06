@@ -18,7 +18,7 @@ class Settings(unittest.TestCase):
         s = status(self.path)
         self.assertEqual(s['rating_bad_below'], 3.5)
         self.assertGreaterEqual(len(s['templates']), 3)
-        self.assertEqual(s['templates'][0]['condition'], 'universal')
+        self.assertNotIn('condition', s['templates'][0])
 
     def test_save_threshold_number_and_string(self):
         s = save(self.path, rating_bad_below=4.0)
@@ -38,13 +38,12 @@ class Settings(unittest.TestCase):
 
     def test_save_templates_norm_and_kept(self):
         s = save(self.path, templates=[
-            {'id': 't1', 'title': 'Нет сайта', 'condition': 'no_site', 'text': 'У [название] нет сайта'},
+            {'id': 't1', 'title': 'Нет сайта', 'text': 'У [название] нет сайта'},
             {'title': '', 'text': '   '},  # пустой текст отбрасывается
-            {'title': 'Универсал', 'condition': 'чушь', 'text': 'Привет [название]'},  # условие чинится
+            {'title': 'Универсал', 'text': 'Привет [название]'},
         ])
         self.assertEqual(len(s['templates']), 2)
-        self.assertEqual(s['templates'][0]['condition'], 'no_site')
-        self.assertEqual(s['templates'][1]['condition'], 'universal')
+        self.assertEqual(s['templates'][0]['title'], 'Нет сайта')
         self.assertTrue(s['templates'][1]['id'].startswith('tpl-'))
 
     def test_save_keeps_other_field(self):
