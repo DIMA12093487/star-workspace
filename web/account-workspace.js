@@ -26,9 +26,9 @@ function mount(doc,options={}){
   }catch(e){
    if(controller.signal.aborted)throw new Error('время ожидания истекло — панель отвечает дольше 15 секунд');
    if(e.message==='conflict')throw new Error('Название изменено в другой вкладке. Отмените правку и попробуйте снова.');
-   if(String(e.message).startsWith('request:'))throw new Error('Ошибка панели (код '+String(e.message).slice(9)+'). Попробуйте ещё раз; если повторится — сообщите.');
+   if(String(e.message).startsWith('request:'))throw new Error('Ошибка панели (код '+String(e.message).slice(8)+'). Если включён VPN/прокси — отключи его для 127.0.0.1 и попробуйте снова.');
    if(retry&&!paused){await new Promise(r=>win.setTimeout(r,1500));return request(path,method,body,blob,false);}
-   throw new Error('Панель недоступна — обновите вкладку панели (F5) и попробуйте снова.');
+   throw new Error('Панель недоступна. Если включён VPN/прокси — отключи его для 127.0.0.1 (localhost), обнови вкладку (F5) и попробуйте снова.');
   }
   finally{win.clearTimeout(timer);controllers.delete(controller);}
  }
