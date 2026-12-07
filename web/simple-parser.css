@@ -424,3 +424,6 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 .ai-row{display:flex;align-items:center;gap:12px;font-size:14px;margin:10px 0}
 .ai-row input{flex:1;max-width:560px;min-height:40px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:#181d22;color:var(--text)}
 #ai-answer{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#11171c;font-size:14px;white-space:pre-wrap}
+/* Единый вид пунктов меню: ссылки выглядят точно как кнопки. */
+#workspace-sidebar .nav-dropdown .nav-dropdown-list a,#workspace-sidebar .nav-dropdown-list a{display:flex;align-items:center;justify-content:flex-start;gap:7px;width:100%;min-height:46px;padding:9px 7px;margin:0;border:1px solid transparent;border-radius:11px;background:transparent;color:#d5d9e0;font-size:12px;font-weight:400;line-height:1.4;white-space:normal;text-decoration:none;box-shadow:none;transition:background .2s,border-color .2s,transform .25s var(--spring)}
+#workspace-sidebar .nav-dropdown-list a:hover{background:#ffffff0d;border-color:#ffffff14;text-decoration:none;transform:translateX(2px)}
