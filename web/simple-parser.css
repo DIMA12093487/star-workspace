@@ -388,7 +388,7 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 
 /* Настройки рассылки: кнопка над статусами + окно настроек + подсказки слотов */
 #ms-open-mailing-bottom,#workspace-sidebar .ms-bottom{margin-top:auto}
-#workspace-sidebar .sidebar-connections{margin-top:0}
+#workspace-sidebar .sidebar-connections{margin-top:auto}
 .ms-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:24px}
 .ms-card{width:min(720px,96vw);max-height:86vh;overflow:auto;background:#11171c;border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--foreground)}
 .ms-page{max-width:880px;display:flex;flex-direction:column;gap:14px}
