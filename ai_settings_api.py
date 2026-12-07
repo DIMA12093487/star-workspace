@@ -80,6 +80,8 @@ def ai_test(settings_path, provider_factory=None):
         text = (provider.draft('Поприветствуй пользователя от своего имени. Формат строго: «Привет, я модель <твоё точное название>, готова писать тексты!» — одно предложение, без ничего лишнего.') or '').strip()
         if not text:
             return {'ok': False, 'error': 'Модель ответила пустым текстом. Попробуй другую модель (бесплатные иногда так делают) или нажми проверку ещё раз.', 'model': model}
+        if model and model.lower() not in text.lower():
+            text = f'{text} (в поле указана модель: {model})'
         return {'ok': True, 'text': text, 'model': model}
     except Exception as error:
         detail = str(error)[:300]
