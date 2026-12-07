@@ -80,7 +80,15 @@ def ai_test(settings_path, provider_factory=None):
         text = provider.draft('Напиши одно короткое дружелюбное предложение для первого сообщения потенциальному клиенту. Только само предложение.')
         return {'ok': True, 'text': text, 'model': model}
     except Exception as error:
-        return {'ok': False, 'error': str(error)[:400], 'model': model}
+        detail = str(error)[:300]
+        body = getattr(error, 'read', None)
+        if callable(body):
+            try:
+                detail += ' | ответ сервиса: ' + body().decode('utf-8', 'replace')[:300]
+            except Exception:
+                pass
+        code = getattr(error, 'code', '')
+        return {'ok': False, 'error': (('код ' + str(code) + ' — ') if code != '' else '') + detail, 'model': model}
 
 
 def handle(command, path, payload, settings_path):
