@@ -826,18 +826,19 @@ class Handler(BaseHTTPRequestHandler):
             print('GUARD 403:',reason,'| client=',self.client_address,'| Host=',self.headers.get_all('Host'),'| Origin=',self.headers.get('Origin'),'| SecFetchSite=',self.headers.get('Sec-Fetch-Site'),flush=True)
             raise RequestError(403,reason)
         if self.client_address[0]!='127.0.0.1': deny('Только локальное подключение')
-        allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port),'panel.repustar.pro:'+str(self.server.server_port)}
+        allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port),'panel.repustar.pro:'+str(self.server.server_port),'panel.repustar.pro'}
+        origin_allowed={'http://'+a for a in allowed} | {'https://panel.repustar.pro'}
         host=self.headers.get_all('Host') or []
         if any(h not in allowed for h in host): deny('Host не разрешён')
         origin=self.headers.get('Origin')
         fetch_site=self.headers.get('Sec-Fetch-Site')
         # Origin «null» (его иногда скрывают расширения приватности) доверяем только
         # когда сам браузер подтверждает same-origin через Sec-Fetch-Site.
-        trusted = origin is None or origin in {'http://'+a for a in allowed} or (origin=='null' and fetch_site=='same-origin')
+        trusted = origin is None or origin in origin_allowed or (origin=='null' and fetch_site=='same-origin')
         if not trusted: deny('Origin не разрешён')
         if write:
             origin_all=self.headers.get_all('Origin') or []
-            write_origin_ok = origin in {'http://'+a for a in allowed} or (origin=='null' and fetch_site=='same-origin')
+            write_origin_ok = origin in origin_allowed or (origin=='null' and fetch_site=='same-origin')
             if not write_origin_ok or self.headers.get_all('X-Repustar-Request')!=['1']: deny('Нужен same-origin запрос панели')
             if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json': deny('Нужен application/json')
     def body(self):
