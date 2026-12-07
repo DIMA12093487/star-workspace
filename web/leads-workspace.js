@@ -260,7 +260,7 @@
       let mailingAccounts=[];
       async function mailingRequest(path,method='GET',body){
         const controller=new AbortController();requests.add(controller);const timeout=win.setTimeout(()=>controller.abort(),method==='POST'?90000:15000);
-        try{const response=await win.fetch('/api/mailings'+path,{method,signal:controller.signal,cache:'no-store',headers:{'Content-Type':'application/json','X-Repustar-Request':'1'},...(body===undefined?{}:{body:JSON.stringify(body)})});let data;try{data=await response.json();}catch(_){throw new Error('API рассылки недоступен ('+response.status+')');}if(!response.ok)throw new Error(data.message||data.reason||'API рассылки недоступен ('+response.status+')');return data;}finally{win.clearTimeout(timeout);requests.delete(controller);}
+        try{const response=await win.fetch('/api/mailings'+path,{method,signal:controller.signal,cache:'no-store',headers:{'Content-Type':'application/json','X-Repustar-Request':'1'},...(body===undefined?{}:{body:JSON.stringify(body)})});let data;try{data=await response.json();}catch(_){throw new Error('API рассылки недоступен ('+response.status+')');}if(!response.ok)throw new Error(data.error||data.message||data.reason||'API рассылки недоступен ('+response.status+')');return data;}finally{win.clearTimeout(timeout);requests.delete(controller);}
       }
       const accountLoad=mailingRequest('/accounts').then(data=>{mailingAccounts=data.items||[];return null;}).catch(error=>errorText(error));
       function composeAccounts(){
@@ -366,10 +366,12 @@
       const vkOfferBox=el('details',undefined,'mw-template-box');vkOfferBox.append(el('summary','Шаблоны'));
       const vkOfferSelect=el('select');vkOfferSelect.setAttribute('aria-label','Шаблон со слотами для VK');vkOfferSelect.append(el('option','— Выбери шаблон —'));vkOfferBox.append(vkOfferSelect);
       const vkOfferApply=button('Применить к выбранной точке',async()=>{
-        if(!vkRequest){vkOfferBox.append(el('p','Выбери одну точку с VK в списке выше.','lw-muted'));return;}
+        const ref=checked.size?[...checked.values()][0]:null;
+        if(!ref){vkOfferBox.querySelectorAll('.lw-muted').forEach(function(x){x.remove();});vkOfferBox.append(el('p','Выбери точку галочкой «В рассылку» в списке выше.','lw-muted'));return;}
         if(!vkOfferSelect.value){vkOfferBox.append(el('p','Выбери шаблон из списка.','lw-muted'));return;}
+        vkOfferBox.querySelectorAll('.lw-muted').forEach(function(x){x.remove();});
         vkOfferApply.disabled=true;
-        try{const res=await mailingRequest('/apply-template','POST',{template_id:vkOfferSelect.value,job_id:vkRequest.ref.job_id,key:vkRequest.ref.key});if(disposed)return;vkDraft.value=res.text;channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();vkSendResult.textContent='Слоты подставлены для «'+(res.name||'точки')+'». Проверь текст и подтверждай отправку.';}
+        try{const res=await mailingRequest('/apply-template','POST',{template_id:vkOfferSelect.value,job_id:ref.job_id,key:ref.key});if(disposed)return;vkDraft.value=res.text;channelDrafts.vk=vkDraft.value;persistMailing();syncVkButton();vkSendResult.textContent='Слоты подставлены для «'+(res.name||'точки')+'».'+(vkRequest?' Проверь текст и подтверждай отправку.':' (У этой точки нет подтверждённого VK-контакта — текст сохранён в поле.)');}
         catch(e){vkSendResult.textContent=errorText(e);}finally{vkOfferApply.disabled=false;}
       });vkOfferBox.append(vkOfferSelect,vkOfferApply);
       fetch('/api/mailings/settings',{headers:{'X-Repustar-Request':'1'}}).then(r=>r.json()).then(s=>{
