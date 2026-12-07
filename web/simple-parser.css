@@ -391,7 +391,11 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 #workspace-sidebar .sidebar-connections{margin-top:auto}
 .ms-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:24px}
 .ms-card{width:min(720px,96vw);max-height:86vh;overflow:auto;background:#11171c;border:1px solid var(--line);border-radius:23px;padding:22px;color:var(--foreground)}
-.ms-page{max-width:880px;display:flex;flex-direction:column;gap:14px}
+.ms-page{display:flex;flex-direction:column;gap:16px}
+.ms-page .workspace-heading{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.ms-page .workspace-heading h2{margin:0;font-size:23px}
+.ms-page .workspace-heading .hint{margin:4px 0 0;max-width:640px}
+.ms-panel{background:#12171ccc;border:1px solid var(--line);border-radius:18px;padding:20px 24px;box-shadow:inset 0 1px 0 #8fb9e014}
 .ms-page .ms-template{margin:0}
 .ms-page .ms-actions{margin-top:4px}
 .ms-page-h4{margin:6px 0 0}
@@ -400,11 +404,11 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 .ms-threshold-row{display:flex;align-items:center;gap:10px;font-size:14px}
 .ms-threshold-row input{width:90px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
 .ms-hint{font-size:12px;color:var(--muted);margin:8px 0 0}
-.ms-template{border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;position:relative}
+.ms-template{background:#12171ccc;border:1px solid var(--line);border-radius:16px;padding:20px;margin:0 0 16px;position:relative}
 .ms-template .ms-t-title{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;margin-bottom:8px}
 .ms-template .ms-t-cond{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;margin-bottom:8px}
 .ms-template .ms-t-text{width:100%;min-height:110px;padding:10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;resize:vertical}
-.ms-template .ms-t-del{margin-top:8px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.ms-template .ms-t-del{margin-top:8px;padding:6px 12px;border-radius:10px;border:1px solid #5b2b2b;background:transparent;color:#ffad97;cursor:pointer}
 .ms-template .ms-t-del:hover{color:var(--foreground)}
 #ms-add-template,#ms-save{padding:9px 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--foreground);cursor:pointer;margin-top:8px}
 #ms-save{background:var(--accent);border-color:var(--accent);color:#14161a;font-weight:600}

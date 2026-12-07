@@ -207,10 +207,10 @@
     var root = opts.root;
     root.innerHTML =
       '<div class="ms-page">' +
-      '<h4 class="ms-page-h4">Шаблоны</h4>' +
+      '<header class="workspace-heading"><div><h2>Шаблоны писем</h2><p class="hint">Панель сама выберет подходящий шаблон для каждого лида и подставит его данные вместо слотов. Наберите «[» в тексте — появятся подсказки.</p></div>' +
+      '<button id="mt-page-add" class="primary workspace-primary" type="button">+ Добавить шаблон</button></header>' +
       '<div id="mt-page-templates"></div>' +
-      '<button id="mt-page-add" type="button">+ Добавить шаблон</button>' +
-      '<div class="ms-actions"><button id="mt-page-save" type="button">Сохранить</button></div>' +
+      '<div class="ms-actions"><button id="mt-page-save" class="primary workspace-primary" type="button">Сохранить</button></div>' +
       '<div id="mt-page-status" class="ms-status" role="status"></div>' +
       '</div>';
     var statusEl = root.querySelector('#mt-page-status');
