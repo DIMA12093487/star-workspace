@@ -822,17 +822,24 @@ class Handler(BaseHTTPRequestHandler):
         try: self.wfile.write(body)
         except (BrokenPipeError,ConnectionResetError): pass
     def guard(self,write=False):
-        if self.client_address[0]!='127.0.0.1': raise RequestError(403,'Только локальное подключение')
-        expected='127.0.0.1:'+str(self.server.server_port)
+        def deny(reason):
+            print('GUARD 403:',reason,'| client=',self.client_address,'| Host=',self.headers.get_all('Host'),'| Origin=',self.headers.get('Origin'),'| SecFetchSite=',self.headers.get('Sec-Fetch-Site'),flush=True)
+            raise RequestError(403,reason)
+        if self.client_address[0]!='127.0.0.1': deny('Только локальное подключение')
         allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port)}
         host=self.headers.get_all('Host') or []
-        if any(h not in allowed for h in host): raise RequestError(403,'Host не разрешён')
+        if any(h not in allowed for h in host): deny('Host не разрешён')
         origin=self.headers.get('Origin')
-        if origin is not None and origin not in {'http://'+a for a in allowed}: raise RequestError(403,'Origin не разрешён')
+        fetch_site=self.headers.get('Sec-Fetch-Site')
+        # Origin «null» (его иногда скрывают расширения приватности) доверяем только
+        # когда сам браузер подтверждает same-origin через Sec-Fetch-Site.
+        trusted = origin is None or origin in {'http://'+a for a in allowed} or (origin=='null' and fetch_site=='same-origin')
+        if not trusted: deny('Origin не разрешён')
         if write:
             origin_all=self.headers.get_all('Origin') or []
-            if any(o not in {'http://'+a for a in allowed} for o in origin_all) or self.headers.get_all('X-Repustar-Request')!=['1']: raise RequestError(403,'Нужен same-origin запрос панели')
-            if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json': raise RequestError(415,'Нужен application/json')
+            write_origin_ok = origin in {'http://'+a for a in allowed} or (origin=='null' and fetch_site=='same-origin')
+            if not write_origin_ok or self.headers.get_all('X-Repustar-Request')!=['1']: deny('Нужен same-origin запрос панели')
+            if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json': deny('Нужен application/json')
     def body(self):
         if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1: raise RequestError(400,'Некорректная длина тела')
         size=self.headers.get('Content-Length','')
