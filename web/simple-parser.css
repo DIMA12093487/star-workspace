@@ -389,7 +389,7 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 /* Настройки рассылки: кнопка над статусами + окно настроек + подсказки слотов */
 #ms-open-mailing-bottom,#workspace-sidebar .ms-bottom{margin-top:auto}
 #workspace-sidebar .sidebar-connections{margin-top:0}
-#workspace-sidebar .ms-open-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:var(--foreground);font:inherit;font-size:14px;cursor:pointer;text-align:left}
+#workspace-sidebar .ms-open-btn{display:flex;align-items:center;justify-content:flex-start;gap:7px;width:100%;min-height:46px;padding:9px 7px;border:1px solid transparent;border-radius:11px;background:transparent;color:#d5d9e0;font:inherit;font-size:12px;font-weight:400;line-height:1.4;white-space:normal;cursor:pointer;text-align:left;transition:background .2s,border-color .2s}
 #workspace-sidebar .ms-open-btn:hover{background:rgba(255,255,255,.06)}
 #workspace-sidebar .ms-open-btn .source-logo{width:22px;height:22px;flex:0 0 auto}
 .ms-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);padding:24px}
