@@ -77,7 +77,9 @@ def ai_test(settings_path, provider_factory=None):
         return {'ok': False, 'error': 'Ключ не настроен — вставь API-ключ и сохрани'}
     model = getattr(provider, 'model', '')
     try:
-        text = provider.draft('Поприветствуй пользователя от своего имени. Формат строго: «Привет, я модель <твоё точное название>, готова писать тексты!» — одно предложение, без ничего лишнего.')
+        text = (provider.draft('Поприветствуй пользователя от своего имени. Формат строго: «Привет, я модель <твоё точное название>, готова писать тексты!» — одно предложение, без ничего лишнего.') or '').strip()
+        if not text:
+            return {'ok': False, 'error': 'Модель ответила пустым текстом. Попробуй другую модель (бесплатные иногда так делают) или нажми проверку ещё раз.', 'model': model}
         return {'ok': True, 'text': text, 'model': model}
     except Exception as error:
         detail = str(error)[:300]
@@ -91,11 +93,11 @@ def ai_test(settings_path, provider_factory=None):
         return {'ok': False, 'error': (('код ' + str(code) + ' — ') if code != '' else '') + detail, 'model': model}
 
 
-def handle(command, path, payload, settings_path):
+def handle(command, path, payload, settings_path, provider_factory=None):
     if path.endswith('/api/mailings/ai-test'):
         if command != 'POST':
             return 405, {'error': 'Метод не разрешён'}
-        return 200, ai_test(settings_path)
+        return 200, ai_test(settings_path, provider_factory=provider_factory)
     if not path.endswith('/api/mailings/ai-settings'):
         return 405, {'error': 'Метод не разрешён'}
     if command == "GET":

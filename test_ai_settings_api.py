@@ -69,3 +69,36 @@ class AiSettingsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AiTest(unittest.TestCase):
+    def setUp(self):
+        self.path = Path(tempfile.mkdtemp()) / 'ai-settings.json'
+
+    def test_empty_answer_reported(self):
+        class Empty:
+            model = 'free-model'
+            def draft(self, prompt): return '  '
+        status, data = handle('POST', '/api/mailings/ai-test', {}, settings_path=self.path, provider_factory=Empty)
+        self.assertEqual(status, 200)
+        self.assertFalse(data['ok'])
+        self.assertIn('пустым текстом', data['error'])
+
+    def test_answer_ok(self):
+        class Good:
+            model = 'glm-5.3-flash'
+            def draft(self, prompt): return 'Привет, я модель glm-5.3-flash, готова писать тексты!'
+        status, data = handle('POST', '/api/mailings/ai-test', {}, settings_path=self.path, provider_factory=Good)
+        self.assertEqual(status, 200)
+        self.assertTrue(data['ok'])
+        self.assertIn('Привет, я модель', data['text'])
+
+    def test_no_key(self):
+        status, data = handle('POST', '/api/mailings/ai-test', {}, settings_path=self.path, provider_factory=lambda: None)
+        self.assertEqual(status, 200)
+        self.assertFalse(data['ok'])
+        self.assertIn('Ключ не настроен', data['error'])
+
+
+if __name__ == '__main__':
+    unittest.main()
