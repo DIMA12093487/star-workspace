@@ -77,7 +77,7 @@ def ai_test(settings_path, provider_factory=None):
         return {'ok': False, 'error': 'Ключ не настроен — вставь API-ключ и сохрани'}
     model = getattr(provider, 'model', '')
     try:
-        text = provider.draft('Напиши одно короткое дружелюбное предложение для первого сообщения потенциальному клиенту. Только само предложение.')
+        text = provider.draft('Поприветствуй пользователя от своего имени. Формат строго: «Привет, я модель <твоё точное название>, готова писать тексты!» — одно предложение, без ничего лишнего.')
         return {'ok': True, 'text': text, 'model': model}
     except Exception as error:
         detail = str(error)[:300]
