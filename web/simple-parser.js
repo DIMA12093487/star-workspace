@@ -564,7 +564,8 @@ const workspaceRoutes=Object.freeze(Object.fromEntries([
  ['/messages',Object.freeze({type:'messages'})],
  ['/leads',Object.freeze({type:'lead-catalog'})],
  ['/templates',Object.freeze({type:'templates'})],
- ['/settings',Object.freeze({type:'settings'})]
+ ['/settings',Object.freeze({type:'settings'})],
+ ['/ai',Object.freeze({type:'ai'})]
 ]));
 function savedProvider(win){try{const value=win.localStorage.getItem('repustar.simple.provider');if(Object.hasOwn(sourcePaths,value))return value;}catch{}return 'yandex';}
 function sourcePath(provider,view='companies'){return sourcePaths[provider]+(view==='companies'?'':'/'+view);}
@@ -853,6 +854,13 @@ function mountSettingsPage(doc){
  doc.title='Настройки · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarMailingSettings)win.RepustarMailingSettings.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки. Обновите страницу.';
 }
+function mountAIPage(doc){
+ const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='ai-page';workspace.className='workspace-page ai-page-shell';doc.body.append(workspace);
+ mountWorkspaceChrome(doc,workspace,'ИИ','workspace');
+ doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
+ doc.title='ИИ · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
+ if(win.RepustarAIWorkspace)win.RepustarAIWorkspace.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки ИИ. Обновите страницу.';
+}
 function mount(doc,environment={}){
  const win=environment.window||doc.defaultView,$=id=>doc.getElementById(id);
  const initialRoute=canonicalWorkspaceRoute(win);
@@ -862,6 +870,7 @@ function mount(doc,environment={}){
  if(initialRoute?.type==='messages'){mountMessagesPage(doc);return;}
  if(initialRoute?.type==='templates'){mountTemplatesPage(doc);return;}
  if(initialRoute?.type==='settings'){mountSettingsPage(doc);return;}
+ if(initialRoute?.type==='ai'){mountAIPage(doc);return;}
  const leadMode=initialRoute?.type==='lead-catalog';
 
  let storage;try{storage=win.localStorage;}catch{storage=null;}

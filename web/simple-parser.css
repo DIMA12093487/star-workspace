@@ -418,3 +418,9 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 .ms-suggest-item.active,.ms-suggest-item:hover{background:rgba(255,255,255,.08)}
 .ms-suggest-item b{font-weight:600;white-space:nowrap}
 .ms-suggest-item small{color:var(--muted)}
+/* Страница ИИ */
+.ai-page-shell .ms-page{gap:12px}
+.ai-h3{margin:0 0 4px;font-size:17px}
+.ai-row{display:flex;align-items:center;gap:12px;font-size:14px;margin:10px 0}
+.ai-row input{flex:1;max-width:560px;min-height:40px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:#181d22;color:var(--text)}
+#ai-answer{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#11171c;font-size:14px;white-space:pre-wrap}

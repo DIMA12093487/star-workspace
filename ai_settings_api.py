@@ -66,9 +66,30 @@ def clear(settings_path):
     return status(settings_path)
 
 
+def ai_test(settings_path, provider_factory=None):
+    """Пробный запрос к подключённой модели: ok+текст или человеческая ошибка."""
+    if provider_factory is not None:
+        provider = provider_factory()
+    else:
+        from mailing_personalize_api import provider_from_settings
+        provider = provider_from_settings(settings_path)
+    if provider is None:
+        return {'ok': False, 'error': 'Ключ не настроен — вставь API-ключ и сохрани'}
+    model = getattr(provider, 'model', '')
+    try:
+        text = provider.draft('Напиши одно короткое дружелюбное предложение для первого сообщения потенциальному клиенту. Только само предложение.')
+        return {'ok': True, 'text': text, 'model': model}
+    except Exception as error:
+        return {'ok': False, 'error': str(error)[:400], 'model': model}
+
+
 def handle(command, path, payload, settings_path):
-    if not path.endswith("/api/mailings/ai-settings"):
-        return 405, {"error": "Метод не разрешён"}
+    if path.endswith('/api/mailings/ai-test'):
+        if command != 'POST':
+            return 405, {'error': 'Метод не разрешён'}
+        return 200, ai_test(settings_path)
+    if not path.endswith('/api/mailings/ai-settings'):
+        return 405, {'error': 'Метод не разрешён'}
     if command == "GET":
         return 200, status(settings_path)
     if command == "POST":
