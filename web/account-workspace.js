@@ -23,7 +23,7 @@ function mount(doc,options={}){
   try{
    const timeout=new Promise((_,reject)=>{timer=win.setTimeout(()=>{controller.abort();reject(new Error());},15000);});
    return await Promise.race([timeout,(async()=>{const r=await fetcher(path,{method,headers:{'X-Repustar-Request':'1','Content-Type':'application/json'},credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:controller.signal,...(body===undefined?{}:{body:JSON.stringify(body)})});if(!r.ok)throw new Error(r.status===409?'conflict':'request');return blob?r.blob():r.json();})()]);
-  }catch(e){throw new Error(controller.signal.aborted?'время ожидания истекло':e.message==='conflict'?'Название изменено в другой вкладке. Отмените правку и попробуйте снова.':'не удалось выполнить запрос');}
+  }catch(e){if(controller.signal.aborted)throw new Error('время ожидания истекло — панель отвечает дольше 15 секунд');if(e.message==='conflict')throw new Error('Название изменено в другой вкладке. Отмените правку и попробуйте снова.');if(String(e.message).startsWith('request:'))throw new Error('Ошибка панели (код '+String(e.message).slice(9)+'). Попробуйте ещё раз; если повторится — сообщите.');throw new Error('Панель недоступна — возможно, перезапускается. Подождите пару секунд и нажмите ещё раз.');}
   finally{win.clearTimeout(timer);controllers.delete(controller);}
  }
  function dropImage(rec,cls){const cached=rec.images?.get(cls);if(cached){cached.img.remove();win.URL.revokeObjectURL(cached.url);urls.delete(cached.url);rec.images.delete(cls);}rec.wanted?.delete(cls);}
