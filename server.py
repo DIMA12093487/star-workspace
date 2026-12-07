@@ -824,11 +824,14 @@ class Handler(BaseHTTPRequestHandler):
     def guard(self,write=False):
         if self.client_address[0]!='127.0.0.1': raise RequestError(403,'Только локальное подключение')
         expected='127.0.0.1:'+str(self.server.server_port)
-        if self.headers.get_all('Host')!=[expected]: raise RequestError(403,'Host не разрешён')
+        allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port)}
+        host=self.headers.get_all('Host') or []
+        if any(h not in allowed for h in host): raise RequestError(403,'Host не разрешён')
         origin=self.headers.get('Origin')
-        if origin is not None and origin!='http://'+expected: raise RequestError(403,'Origin не разрешён')
+        if origin is not None and origin not in {'http://'+a for a in allowed}: raise RequestError(403,'Origin не разрешён')
         if write:
-            if self.headers.get_all('Origin')!=['http://'+expected] or self.headers.get_all('X-Repustar-Request')!=['1']: raise RequestError(403,'Нужен same-origin запрос панели')
+            origin_all=self.headers.get_all('Origin') or []
+            if any(o not in {'http://'+a for a in allowed} for o in origin_all) or self.headers.get_all('X-Repustar-Request')!=['1']: raise RequestError(403,'Нужен same-origin запрос панели')
             if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json': raise RequestError(415,'Нужен application/json')
     def body(self):
         if self.headers.get('Transfer-Encoding') is not None or len(self.headers.get_all('Content-Length') or [])!=1: raise RequestError(400,'Некорректная длина тела')

@@ -18,12 +18,18 @@ function mount(doc,options={}){
  const heading=el('header','','aw-heading'),add=button('Добавить аккаунт',create);add.className='aw-primary';heading.append(el('h2',names[provider]),add);
  const notice=el('p','','aw-notice');notice.setAttribute('role','status');const list=el('div','','aw-list');heading.querySelector('h2').id='account-connections-title';root.append(heading,notice,list);
  const alive=()=>!disposed&&!paused;
- async function request(path,method='GET',body,blob=false){
+ async function request(path,method='GET',body,blob=false,retry=true){
   const controller=new win.AbortController();controllers.add(controller);let timer;
   try{
    const timeout=new Promise((_,reject)=>{timer=win.setTimeout(()=>{controller.abort();reject(new Error());},15000);});
-   return await Promise.race([timeout,(async()=>{const r=await fetcher(path,{method,headers:{'X-Repustar-Request':'1','Content-Type':'application/json'},credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:controller.signal,...(body===undefined?{}:{body:JSON.stringify(body)})});if(!r.ok)throw new Error(r.status===409?'conflict':'request');return blob?r.blob():r.json();})()]);
-  }catch(e){if(controller.signal.aborted)throw new Error('время ожидания истекло — панель отвечает дольше 15 секунд');if(e.message==='conflict')throw new Error('Название изменено в другой вкладке. Отмените правку и попробуйте снова.');if(String(e.message).startsWith('request:'))throw new Error('Ошибка панели (код '+String(e.message).slice(9)+'). Попробуйте ещё раз; если повторится — сообщите.');throw new Error('Панель недоступна — возможно, перезапускается. Подождите пару секунд и нажмите ещё раз.');}
+   return await Promise.race([timeout,(async()=>{const r=await fetcher(path,{method,headers:{'X-Repustar-Request':'1','Content-Type':'application/json'},credentials:'same-origin',mode:'same-origin',redirect:'error',cache:'no-store',signal:controller.signal,...(body===undefined?{}:{body:JSON.stringify(body)})});if(!r.ok)throw new Error(r.status===409?'conflict':'request:'+r.status);return blob?r.blob():r.json();})()]);
+  }catch(e){
+   if(controller.signal.aborted)throw new Error('время ожидания истекло — панель отвечает дольше 15 секунд');
+   if(e.message==='conflict')throw new Error('Название изменено в другой вкладке. Отмените правку и попробуйте снова.');
+   if(String(e.message).startsWith('request:'))throw new Error('Ошибка панели (код '+String(e.message).slice(9)+'). Попробуйте ещё раз; если повторится — сообщите.');
+   if(retry&&!paused){await new Promise(r=>win.setTimeout(r,1500));return request(path,method,body,blob,false);}
+   throw new Error('Панель недоступна — обновите вкладку панели (F5) и попробуйте снова.');
+  }
   finally{win.clearTimeout(timer);controllers.delete(controller);}
  }
  function dropImage(rec,cls){const cached=rec.images?.get(cls);if(cached){cached.img.remove();win.URL.revokeObjectURL(cached.url);urls.delete(cached.url);rec.images.delete(cls);}rec.wanted?.delete(cls);}
