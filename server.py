@@ -826,7 +826,7 @@ class Handler(BaseHTTPRequestHandler):
             print('GUARD 403:',reason,'| client=',self.client_address,'| Host=',self.headers.get_all('Host'),'| Origin=',self.headers.get('Origin'),'| SecFetchSite=',self.headers.get('Sec-Fetch-Site'),flush=True)
             raise RequestError(403,reason)
         if self.client_address[0]!='127.0.0.1': deny('Только локальное подключение')
-        allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port)}
+        allowed={'127.0.0.1:'+str(self.server.server_port),'localhost:'+str(self.server.server_port),'panel.repustar.pro:'+str(self.server.server_port)}
         host=self.headers.get_all('Host') or []
         if any(h not in allowed for h in host): deny('Host не разрешён')
         origin=self.headers.get('Origin')
