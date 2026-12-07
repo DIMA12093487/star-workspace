@@ -167,12 +167,17 @@ class ZaiProvider:
         self.timeout = timeout
 
     def _payload(self, prompt):
-        return {
+        body = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.7,
-            "max_tokens": 160,
+            "max_tokens": 500,
         }
+        host = self.base_url.lower()
+        if 'z.ai' in host or 'bigmodel' in host:
+            # GLM-модели с «размышлениями»: без этого поле content часто приходит пустым.
+            body["thinking"] = {"type": "disabled"}
+        return body
 
     def draft(self, prompt):
         req = urllib.request.Request(
@@ -186,7 +191,11 @@ class ZaiProvider:
         )
         with urllib.request.urlopen(req, timeout=self.timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-        return (data["choices"][0]["message"]["content"] or "").strip()
+        message = ((data.get("choices") or [{}])[0]).get("message") or {}
+        text = (message.get("content") or "").strip()
+        if not text:
+            text = (message.get("reasoning_content") or "").strip()
+        return text
 
 
 # --- черновик ----------------------------------------------------------------
