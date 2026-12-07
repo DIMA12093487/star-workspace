@@ -427,3 +427,10 @@ body[data-provider=google] .empty-mark{color:#e6d49c;border-color:#edc34d30;back
 /* Единый вид пунктов меню: ссылки выглядят точно как кнопки. */
 #workspace-sidebar .nav-dropdown .nav-dropdown-list a,#workspace-sidebar .nav-dropdown-list a{display:flex;align-items:center;justify-content:flex-start;gap:7px;width:100%;min-height:46px;padding:9px 7px;margin:0;border:1px solid transparent;border-radius:11px;background:transparent;color:#d5d9e0;font-size:12px;font-weight:400;line-height:1.4;white-space:normal;text-decoration:none;box-shadow:none;transition:background .2s,border-color .2s,transform .25s var(--spring)}
 #workspace-sidebar .nav-dropdown-list a:hover{background:#ffffff0d;border-color:#ffffff14;text-decoration:none;transform:translateX(2px)}
+/* Единый hover у всех пунктов всех списков (перекрывает поздние темы). */
+body #workspace-sidebar .nav-dropdown .nav-dropdown-list :is(button,a):hover:not(:disabled),
+body #workspace-sidebar .nav-dropdown-list :is(button,a):hover:not(:disabled),
+body #workspace-sidebar .ms-open-btn:hover{
+ background:#283b4c;border-color:#668b9e;color:var(--text);box-shadow:inset 0 1px 0 #8fb9e014;transform:none;
+ transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
+}
