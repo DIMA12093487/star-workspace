@@ -769,7 +769,7 @@ WORKSPACE_PAGE_ROUTES=tuple(
     base+suffix
     for base in ('/yandex-maps-parser','/google-maps-parser','/2gis-parser','/avito-parser','/telegram-parser','/web-yandex-parser','/web-google-parser')
     for suffix in ('','/history','/console')
-)+('/connections/telegram','/connections/whatsapp','/connections/email','/connections/vk','/mailings','/messages','/leads','/templates','/settings','/ai')
+)+('/connections/telegram','/connections/whatsapp','/connections/email','/connections/vk','/connections/ai','/mailings','/messages','/leads','/templates','/settings','/ai','/personalization')
 
 STATIC_ROUTES={
     **{path:('simple-parser.html','text/html; charset=utf-8') for path in WORKSPACE_PAGE_ROUTES},
@@ -793,6 +793,7 @@ STATIC_ROUTES={
     '/simple-parser.js':('simple-parser.js','text/javascript; charset=utf-8'),
     '/simple-parser.css':('simple-parser.css','text/css; charset=utf-8'),
     '/mailing-settings.js':('mailing-settings.js','text/javascript; charset=utf-8'),
+ '/owner-profile.js':('owner-profile.js','text/javascript; charset=utf-8'),
  '/ai-workspace.js':('ai-workspace.js','text/javascript; charset=utf-8'),
     '/workspace':('index.html','text/html; charset=utf-8'),
     '/search':('index.html','text/html; charset=utf-8'),

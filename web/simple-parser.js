@@ -565,7 +565,9 @@ const workspaceRoutes=Object.freeze(Object.fromEntries([
  ['/leads',Object.freeze({type:'lead-catalog'})],
  ['/templates',Object.freeze({type:'templates'})],
  ['/settings',Object.freeze({type:'settings'})],
- ['/ai',Object.freeze({type:'ai'})]
+ ['/ai',Object.freeze({type:'ai'})],
+ ['/connections/ai',Object.freeze({type:'ai'})],
+ ['/personalization',Object.freeze({type:'owner-profile'})]
 ]));
 function savedProvider(win){try{const value=win.localStorage.getItem('repustar.simple.provider');if(Object.hasOwn(sourcePaths,value))return value;}catch{}return 'yandex';}
 function sourcePath(provider,view='companies'){return sourcePaths[provider]+(view==='companies'?'':'/'+view);}
@@ -606,6 +608,7 @@ function sourceLogo(doc,provider){
  artwork.messages='<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 6h24v15H15l-7 6v-6H4Z"/><path d="M9 11h14M9 15h10"/></g>';
  artwork.templates='<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M8 3h12l6 6v20H8Z"/><path d="M20 3v6h6M12 14h8M12 18h8M12 22h5"/></g>';
  artwork.settings='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M20 9h8M4 16h4M14 16h14M4 23h16M26 23h2"/><circle cx="17" cy="9" r="3"/><circle cx="11" cy="16" r="3"/><circle cx="23" cy="23" r="3"/></g>';
+ artwork.profile='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="4"/><path d="M3 26c1.2-5 4-7.5 7-7.5s5.8 2.5 7 7.5"/><path d="M20 8h9M20 14h7M20 20h9"/></g>';
  svg.innerHTML=artwork[provider]||artwork.workspace;return svg;
 }
 // One shared, presentation-only contract for search, history and both lead views.
@@ -858,10 +861,17 @@ function mountSettingsPage(doc){
 }
 function mountAIPage(doc){
  const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='ai-page';workspace.className='workspace-page ai-page-shell';doc.body.append(workspace);
- mountWorkspaceChrome(doc,workspace,'ИИ','bot');
+ mountWorkspaceChrome(doc,workspace,'Подключение ИИ','bot');
  doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
- doc.title='ИИ · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
+ doc.title='Подключение ИИ · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarAIWorkspace)win.RepustarAIWorkspace.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки ИИ. Обновите страницу.';
+}
+function mountOwnerProfilePage(doc){
+ const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='owner-profile-page';workspace.className='workspace-page owner-profile-page';doc.body.append(workspace);
+ mountWorkspaceChrome(doc,workspace,'Персонализация','profile');
+ doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
+ doc.title='Персонализация · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
+ if(win.RepustarOwnerProfile)win.RepustarOwnerProfile.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить персонализацию. Обновите страницу.';
 }
 function mount(doc,environment={}){
  const win=environment.window||doc.defaultView,$=id=>doc.getElementById(id);
@@ -873,6 +883,7 @@ function mount(doc,environment={}){
  if(initialRoute?.type==='templates'){mountTemplatesPage(doc);return;}
  if(initialRoute?.type==='settings'){mountSettingsPage(doc);return;}
  if(initialRoute?.type==='ai'){mountAIPage(doc);return;}
+ if(initialRoute?.type==='owner-profile'){mountOwnerProfilePage(doc);return;}
  const leadMode=initialRoute?.type==='lead-catalog';
 
  let storage;try{storage=win.localStorage;}catch{storage=null;}
