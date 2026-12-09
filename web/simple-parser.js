@@ -593,7 +593,7 @@ function sourceLogo(doc,provider){
  };
  // Search-engine logos for the planned web sources: the plain Yandex "Я" and Google "G", not the Maps pins.
  artwork['web-yandex']=artwork.yandex;artwork['web-google']=artwork.google;artwork.whatsapp='<circle cx="16" cy="16" r="15" fill="#25d366"/><path d="M8 23l1-4a10 10 0 1 1 4 4Z M12 10c0 5 4 9 9 9l1-3-3-1-1 1-3-3 1-1-1-3Z" fill="none" stroke="white" stroke-width="1.7" stroke-linejoin="round"/>';
- artwork.email='<rect x="1" y="4" width="30" height="24" rx="7" fill="#ff9cac"/><path d="m5 9 11 9L27 9" fill="none" stroke="#170c13" stroke-width="2"/>';
+ artwork.email='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="26" height="20" rx="4"/><path d="m4 8 12 10L28 8"/></g>';
  artwork.workspace='<rect x="1" y="1" width="30" height="30" rx="9" fill="#050506"/><path d="m16 4 3 8 9-1-6 7 5 7-9-3-5 7-1-9-9-2 8-4Z" fill="#ff9cac"/>';
  artwork.bot='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="20" height="17" rx="4"/><path d="M16 5v5M3 16v5M29 16v5M12 23h8"/><circle cx="16" cy="4" r="1"/><circle cx="11" cy="17" r="1"/><circle cx="21" cy="17" r="1"/></g>';
  artwork.navtelegram='<path d="m4 15 24-9-5 22-9-7-5 5v-9L25 8 12 20Z" fill="#fff"/>';
@@ -604,6 +604,8 @@ function sourceLogo(doc,provider){
  artwork.mailings='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13h7l12-6v18l-12-6H5zM12 13v6M8 19l2 8h5l-3-8M28 12v8"/></g>';
  artwork.leads='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="5"/><path d="M6 27c1.5-6 5.5-9 10-9s8.5 3 10 9"/></g>';
  artwork.messages='<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 6h24v15H15l-7 6v-6H4Z"/><path d="M9 11h14M9 15h10"/></g>';
+ artwork.templates='<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M8 3h12l6 6v20H8Z"/><path d="M20 3v6h6M12 14h8M12 18h8M12 22h5"/></g>';
+ artwork.settings='<g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M20 9h8M4 16h4M14 16h14M4 23h16M26 23h2"/><circle cx="17" cy="9" r="3"/><circle cx="11" cy="16" r="3"/><circle cx="23" cy="23" r="3"/></g>';
  svg.innerHTML=artwork[provider]||artwork.workspace;return svg;
 }
 // One shared, presentation-only contract for search, history and both lead views.
@@ -824,14 +826,14 @@ function mountMailings(doc, getRows){
 
 function mountMessagesPage(doc){
  const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='messages';workspace.className='workspace-page messages-page';doc.body.append(workspace);
- mountWorkspaceChrome(doc,workspace,'Сообщения','workspace');
+ mountWorkspaceChrome(doc,workspace,'Сообщения','messages');
  doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
  doc.title='Сообщения · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarMessages)win.RepustarMessages.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить сообщения. Обновите страницу.';
 }
 function mountMailingsPage(doc){
  const win=doc.defaultView,workspace=doc.getElementById('mailings');
- mountWorkspaceChrome(doc,workspace,'Рассылка');
+ mountWorkspaceChrome(doc,workspace,'Рассылка','mailings');
  const header=workspace.querySelector(':scope > .app-header');
  for(const child of [...workspace.children])if(child!==header)child.remove();
  doc.querySelector('.app')?.remove();doc.getElementById('details')?.remove();doc.getElementById('account-connections')?.remove();
@@ -842,21 +844,21 @@ function mountMailingsPage(doc){
 }
 function mountTemplatesPage(doc){
  const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='templates';workspace.className='workspace-page templates-page';doc.body.append(workspace);
- mountWorkspaceChrome(doc,workspace,'Шаблоны','workspace');
+ mountWorkspaceChrome(doc,workspace,'Шаблоны','templates');
  doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
  doc.title='Шаблоны · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarMailingTemplates)win.RepustarMailingTemplates.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить шаблоны. Обновите страницу.';
 }
 function mountSettingsPage(doc){
  const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='settings-page';workspace.className='workspace-page settings-page';doc.body.append(workspace);
- mountWorkspaceChrome(doc,workspace,'Настройки','workspace');
+ mountWorkspaceChrome(doc,workspace,'Настройки','settings');
  doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
  doc.title='Настройки · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarMailingSettings)win.RepustarMailingSettings.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки. Обновите страницу.';
 }
 function mountAIPage(doc){
  const win=doc.defaultView,workspace=doc.createElement('main');workspace.id='ai-page';workspace.className='workspace-page ai-page-shell';doc.body.append(workspace);
- mountWorkspaceChrome(doc,workspace,'ИИ','workspace');
+ mountWorkspaceChrome(doc,workspace,'ИИ','bot');
  doc.querySelector('.app')?.remove();for(const id of ['details','mailings','account-connections'])doc.getElementById(id)?.remove();
  doc.title='ИИ · Star WorkSpace';const root=doc.createElement('section');workspace.append(root);
  if(win.RepustarAIWorkspace)win.RepustarAIWorkspace.mount(doc,{root,historyAPI:win.SimpleParser});else root.textContent='Не удалось загрузить настройки ИИ. Обновите страницу.';
@@ -1167,7 +1169,7 @@ function mount(doc,environment={}){
   $('yandex-screen').hidden=!isYandex;$('yandex-screen').inert=!isYandex;$('provider-placeholder').hidden=isYandex;
   if(isYandex)$('yandex-screen').setAttribute('aria-labelledby','provider-'+provider);
   $('provider-google').setAttribute('aria-controls','yandex-screen');const googleBadge=$('provider-google').querySelector('.nav-badge');if(googleBadge){googleBadge.textContent='Работает';googleBadge.classList.add('ready');}
-  $('provider-placeholder').setAttribute('aria-labelledby','provider-'+provider);text('provider-title',leadMode?'Лиды':providerNames[provider]);text('source-current',providerNames[provider]);$('provider-description').hidden=provider!=='telegram';renderSourceBrand(doc,leadMode?'workspace':provider,leadMode?'Лиды':undefined);
+  $('provider-placeholder').setAttribute('aria-labelledby','provider-'+provider);text('provider-title',leadMode?'Лиды':providerNames[provider]);text('source-current',providerNames[provider]);$('provider-description').hidden=provider!=='telegram';renderSourceBrand(doc,leadMode?'leads':provider,leadMode?'Лиды':undefined);
   for(const value of Object.keys(providerNames)){const button=$('provider-'+value);button.setAttribute('aria-selected',String(value===provider));button.tabIndex=value===provider?0:-1;}
   text('job-status',!isYandex?'В разработке':headerJob?jobStatusLabel(headerJob):'Готов к работе');$('job-status').dataset.active=String(running);
   $('start').disabled=!isYandex||state.busy||manualBusy||sourceActive||(provider==='google'&&(!mapsAuth.connected||mapsBusy||['starting','waiting','closing'].includes(mapsAuth.phase)));
