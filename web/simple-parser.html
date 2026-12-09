@@ -35,9 +35,6 @@
 <form id="settings" class="panel settings">
 
 <div class="filter-panel-heading"><h2 class="search-title">Поиск компаний</h2><button id="reset-filters" class="reset-filters" type="reset">Сбросить настройки</button></div>
-<div class="filter-presets"><label>Наборы фильтров <select id="filter-presets"></select></label>
-<button type="button" id="filter-preset-save">Сохранить как пресет</button>
-<button type="button" id="filter-preset-delete" disabled>Удалить пресет</button><span id="preset-feedback" role="status"></span></div>
 <div class="search-query">
 <div class="query-heading"><label for="query">Ниши</label><button id="clear-niches" type="button" hidden>Снять выбор</button></div>
 <div class="query-add-row"><input id="query" name="query" placeholder="Введите нишу" autocomplete="off"><button id="query-add" type="button">Добавить</button></div>
@@ -69,6 +66,9 @@
 <label class="check-label"><input id="email-required" type="checkbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3Z M3 5l9 8 9-8"/></svg> Почта</label>
 </div></div>
 </fieldset></div>
+<div class="filter-presets"><label>Наборы фильтров <select id="filter-presets"></select></label>
+<button type="button" id="filter-preset-save">Сохранить как пресет</button>
+<button type="button" id="filter-preset-delete" disabled>Удалить пресет</button><span id="preset-feedback" role="status"></span></div>
 <div class="search-actions">
 <div class="run-buttons"><button type="submit" id="start" class="primary">▶ Начать сбор</button><button type="button" id="google-maps-login" hidden>Войти в Google Карты</button><button id="dgis-manual-start" type="button" hidden>Проверить доступ 2ГИС</button><button type="button" id="stop" disabled>Остановить</button></div><span id="google-maps-auth-status" role="status" aria-live="polite" hidden></span>
 <p id="dgis-source-status" class="dgis-source-notice" role="status" aria-live="polite" hidden></p>
