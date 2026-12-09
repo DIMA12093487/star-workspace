@@ -96,7 +96,7 @@ def listing(workspace):
         facts = item['facts']
         lead_id = item.get('lead_id')
         rows.append(dict(id=item['id'],lead_id=lead_id,source=item['source'],key=item['key'],job_id=item['job_id'],
-            archived=lead_id in archived,revision=item.get('revision'),date=item.get('search_date'),
+            status=item.get('status','new'),archived=lead_id in archived,revision=item.get('revision'),date=item.get('search_date'),
             facts={key:facts[key] for key in ('name','contact_name','address','city','category','categories','rating','reviews','site','maps_url','yandex_card','phones') if key in facts},
             channels=item['channels'],edit=edits.get(edit_subject(item['source'],item['key'])),notes=item.get('notes','') if item['source']=='manual' else ''))
     return rows

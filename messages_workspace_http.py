@@ -64,6 +64,20 @@ class MessagesWorkspaceAPI:
                 if method == 'POST':
                     lead = self.repository.create_manual(body)
                     return 201, self.lead_api.detail(lead['id'])
+            if route == ['dialog-status'] and method == 'POST':
+                if set(body) != {'id','status'} or body['status'] not in {'new','replied','interested','declined','paid'}:
+                    raise ValueError('Invalid status')
+                item = next((r for r in self.workspace.contacts({'provider':'telegram'})
+                             if r['id'] == body['id'] and r.get('contacted') is True), None)
+                if item is None or item.get('lead_id'):
+                    raise Conflict('Reload dialog')
+                if item['history_only']:
+                    ident = self.repository.import_dialog(item)
+                else:
+                    job = self.lead_api.job_resolver(item['job_id'])
+                    ident = self.repository.import_selected(job, [item['key']])[0]
+                lead = self.repository.update(ident, 1, {'status':body['status']})
+                return 200, {k:lead[k] for k in ('id','revision','status')}
             if route == ['import'] and method == 'POST':
                 if set(body) != {'job_id','key'}: raise ValueError('Select one saved point')
                 job_id, key = body['job_id'], body['key']
@@ -76,6 +90,16 @@ class MessagesWorkspaceAPI:
                 if not any(p['key'] == key for p in points): raise ValueError('Not an accepted point')
                 ident = self.repository.import_selected(job, [key])[0]
                 return 200, dict(self.lead_api.detail(ident), lead_id=ident, lead_ids=[ident])
+            if len(route)==3 and route[0]=='contacts' and route[2]=='suggest' and method=='POST':
+                from dialog_advisor import suggest, ModelUnavailable
+                from mailing_personalize_api import provider_from_settings
+                provider = provider_from_settings(self.repository.path.parent / 'ai-settings.json')
+                try:
+                    return 200, suggest(self.lead_api,route[1],body,provider)
+                except ValueError as error:
+                    return 400, {'error':str(error)}
+                except ModelUnavailable as error:
+                    return 503, {'error':str(error)}
             # Convenience aliases; bind/sync retain the existing explicit approval
             # and selected server-stored thread checks. GET never invokes either.
             if len(route) in {2,3} and route[0] == 'contacts' and re.fullmatch(r'[0-9a-f-]{36}', route[1]):

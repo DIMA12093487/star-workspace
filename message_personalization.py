@@ -107,7 +107,7 @@ def build_prompt(facts, campaign, tone=None):
         lines.append(f"Категория: {facts['category']}.")
     if facts["city"]:
         lines.append(f"Город: {facts['city']}.")
-    if facts["rating"] is not None and facts["reviews_count"]:
+    if facts["rating"] is not None and facts["reviews_count"] is not None:
         lines.append(f"Рейтинг {facts['rating']} при {facts['reviews_count']} отзывах.")
     if facts["hours"]:
         lines.append(f"Часы работы: {facts['hours']}.")
@@ -154,42 +154,51 @@ class FailingProvider:
         raise RuntimeError("provider down")
 
 
+class _ModelRedirects(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
 class ZaiProvider:
     """Черновик через OpenAI-совместимый API (Z.AI / GLM). Ключ задаётся в панели."""
     name = "zai"
 
-    def __init__(self, api_key, base_url, model, timeout=20):
+    def __init__(self, api_key, base_url, model, timeout=20, owner_context=""):
         if not api_key:
             raise ValueError("нужен api_key")
         self.api_key = api_key
         self.base_url = (base_url or "").rstrip("/")
         self.model = model
         self.timeout = timeout
+        self.owner_context = owner_context
 
-    def _payload(self, prompt):
+    def _payload(self, prompt, system=""):
         body = {
             "model": self.model,
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.7,
             "max_tokens": 500,
         }
+        system = "\n".join(part for part in (system, self.owner_context) if part)
+        if system:
+            body["messages"].insert(0, {"role":"system","content":system})
         host = self.base_url.lower()
         if 'z.ai' in host or 'bigmodel' in host:
             # GLM-модели с «размышлениями»: без этого поле content часто приходит пустым.
             body["thinking"] = {"type": "disabled"}
         return body
 
-    def draft(self, prompt):
+    def draft(self, prompt, *, system=""):
         req = urllib.request.Request(
             self.base_url + "/chat/completions",
-            data=json.dumps(self._payload(prompt)).encode("utf-8"),
+            data=json.dumps(self._payload(prompt, system)).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
                 "Authorization": "Bearer " + self.api_key,
             },
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+        with urllib.request.build_opener(_ModelRedirects()).open(req, timeout=self.timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         message = ((data.get("choices") or [{}])[0]).get("message") or {}
         text = (message.get("content") or "").strip()

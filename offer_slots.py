@@ -13,6 +13,27 @@ DEFAULT_THRESHOLD = 3.5
 _SLOT_RE = re.compile(r'\[(плохие\s+\d+|[^\[\]]+)\]')
 
 
+# The editor lists the same entries the renderer resolves.
+SLOTS = {
+    'название': ('name','Название компании'), 'ниша': ('category','Ниша компании'),
+    'город': ('city','Город компании'), 'точек': ('count','Количество известных точек'),
+    'адрес': ('address','Адрес выбранной точки'), 'рейтинг': ('rating','Рейтинг выбранной точки'),
+    'отзывы': ('reviews','Количество отзывов'), 'сайт': ('website','Сайт компании'),
+    'плохие': ('bad','Точки с рейтингом ниже порога'),
+    'плохие N': ('limited_bad','До N точек ниже порога, начиная с худшей'),
+    'худшая': ('worst','Худшая точка ниже порога'), 'лучшей': ('best','Точка с наибольшим известным рейтингом'),
+    'меня_имя': ('owner_name','Имя владельца'), 'меня_город': ('owner_city','Город владельца'),
+    'меня_опыт': ('owner_experience','Опыт владельца'),
+    'vk': ('vk','Страница VK'), 'telegram': ('telegram','Telegram компании'),
+    'whatsapp': ('whatsapp','WhatsApp компании'), 'дата': ('date','Сегодняшняя дата'),
+}
+
+
+def slot_catalog():
+    return [dict(name=name, example=name.replace(' N',' 3'), description=description)
+            for name, (_, description) in SLOTS.items()]
+
+
 def _fmt_point(point):
     rating = point.get('rating')
     rating_text = f'{rating:.1f}'.rstrip('0').rstrip('.')
@@ -43,39 +64,29 @@ def render_template(text, facts, threshold=DEFAULT_THRESHOLD, today=None):
     bad = _sorted_bad(points, threshold)
     best = max((p for p in points if isinstance(p.get('rating'), (int, float))), key=lambda p: p['rating'], default=None)
     today = today or dt.datetime.now()
-    contact = lambda key: (facts.get(key) or '').strip()  # noqa: E731
+    values = {
+        **facts, 'address':main.get('address'), 'reviews':main.get('reviews'),
+        'rating': f"{main['rating']:.1f}" if isinstance(main.get('rating'), (int,float)) else '',
+        'count': facts.get('point_count') or (len(points) if points else ''),
+        'worst': _fmt_point(bad[0]) if bad else '', 'best': _fmt_point(best) if best else '',
+        'date': today.strftime('%d.%m.%Y'),
+    }
 
     def replace(match):
         slot = match.group(1).strip()
-        m_limit = re.fullmatch(r'плохие\s+(\d+)', slot)
-        if m_limit:
-            return ', '.join(_fmt_point(p) for p in bad[:int(m_limit.group(1))])
-        if slot == 'плохие':
-            return ', '.join(_fmt_point(p) for p in bad)
-        if slot == 'худшая':
-            return _fmt_point(bad[0]) if bad else ''
-        if slot == 'лучшей':
-            return _fmt_point(best) if best else ''
-        if slot == 'название':
-            return (facts.get('name') or '').strip()
-        if slot == 'город':
-            return (facts.get('city') or '').strip()
-        if slot == 'ниша':
-            return (facts.get('category') or '').strip()
-        if slot == 'точек':
-            return str(len(points)) if points else ''
-        if slot == 'адрес':
-            return (main.get('address') or '').strip()
-        if slot == 'рейтинг':
-            return f"{main['rating']:.1f}" if isinstance(main.get('rating'), (int, float)) else ''
-        if slot == 'отзывы':
-            return str(main['reviews']) if main.get('reviews') is not None else ''
-        if slot == 'сайт':
-            return contact('website')
-        if slot in ('vk', 'telegram', 'whatsapp'):
-            return contact(slot)
-        if slot == 'дата':
-            return today.strftime('%d.%m.%Y')
-        return match.group(0)
+        limit = re.fullmatch(r'плохие\s+(\d+)', slot)
+        spec = SLOTS.get('плохие N' if limit else slot)
+        if not spec:
+            return match.group(0)
+        field, _description = spec
+        if field in ('bad','limited_bad'):
+            selected = bad
+            if limit:
+                digits = limit[1].lstrip('0') or '0'
+                if len(digits) <= len(str(len(bad))):
+                    selected = bad[:int(digits)]
+            return ', '.join(_fmt_point(p) for p in selected)
+        value = values.get(field)
+        return str(value).strip() if value is not None else ''
 
     return _clean(_SLOT_RE.sub(replace, text or ''))

@@ -148,7 +148,14 @@ class MessagesWorkspace:
                        for p, endpoints in item['channels'].items() for value in endpoints}
         for item in history.history_only(represented):
             items[('contact_history', item['key'])] = item
+        numeric_leads = {i['facts'].get('dialog_origin'):i for i in items.values()
+                         if i['facts'].get('dialog_origin') and not i['channels'].get('telegram')}
         for item in numeric_history_rows(projection):
+            lead = numeric_leads.get(item['id'])
+            if lead:
+                item.update(lead_id=lead['id'], revision=lead['revision'], status=lead['status'])
+                if provider == 'telegram':
+                    items.pop(('manual',lead['key']), None)
             items[('telegram_history',item['key'])] = item
         result = []
         for item in items.values():

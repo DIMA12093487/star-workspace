@@ -56,7 +56,7 @@
   const root=options.root,win=doc.defaultView,history=options.historyAPI||win.SimpleParser;
   if(!root)throw new Error('Messages root required');
   let disposed=false,channel='telegram',items=[],accounts=[],selected=null,detail=null,activeThread='',generation=0,listGeneration=0,busy=false,searchTimer,tgNames=new Map();
-  const controllers=new Set(),accountFilters=new Map(),activeAccount=()=>accountFilters.get(channel)||'';
+  const drafts=new Map(),controllers=new Set(),accountFilters=new Map(),activeAccount=()=>accountFilters.get(channel)||'';
   const el=(tag,text,cls)=>{const n=doc.createElement(tag);if(text!==undefined)n.textContent=String(text);if(cls)n.className=cls;return n;};
   const button=(text,fn,cls)=>{const n=el('button',text,cls);n.type='button';n.addEventListener('click',fn);return n;};
   const field=(parent,label,name,kind='input')=>{const wrap=el('label',label),n=el(kind);n.name=name;wrap.append(n);parent.append(wrap);return n;};
@@ -65,7 +65,7 @@
   async function request(path,method='GET',body){
    const c=new win.AbortController();controllers.add(c);const timer=win.setTimeout(()=>c.abort(),method==='GET'?15000:60000);
    try{const r=await win.fetch(path,{method,signal:c.signal,cache:'no-store',headers:{'Content-Type':'application/json','X-Repustar-Request':'1'},...(body===undefined?{}:{body:JSON.stringify(body)})});
-    const data=await r.json();if(!r.ok)throw new Error(r.status===404?'Раздел сообщений ещё не подключён на сервере.':r.status===409?'Карточка изменилась; обновите сохранённые данные.':r.status===503?'Адаптер недоступен. Сохранённая история не изменена.':'Не удалось выполнить запрос ('+r.status+').');return data;
+    const data=await r.json();if(!r.ok&&path.endsWith('/suggest'))throw new Error(data.error||'Советчик недоступен.');if(!r.ok)throw new Error(r.status===404?'Раздел сообщений ещё не подключён на сервере.':r.status===409?'Карточка изменилась; обновите сохранённые данные.':r.status===503?'Адаптер недоступен. Сохранённая история не изменена.':'Не удалось выполнить запрос ('+r.status+').');return data;
    }finally{win.clearTimeout(timer);controllers.delete(c);}
   }
   function link(parent,label,value){if(typeof value!=='string'||!value)return;let url;try{url=new URL(value);}catch{return;}if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return;const a=el('a',label);a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}
@@ -87,6 +87,12 @@
   }
   renderAccountFilter();
   accountFilter.addEventListener('change',()=>{accountFilters.set(channel,accountFilter.value);win.clearTimeout(searchTimer);clearSelection();items=[];list.replaceChildren();reload();});
+  const statusLabels=win.RepustarLeads?.statusLabels||{},rank=['interested','replied','new','paid','declined'];
+  const statusFilter=field(listTop,'Статус лида','dialog-status-filter','select');
+  option(statusFilter,'','Все статусы');for(const [key,label] of Object.entries(statusLabels))option(statusFilter,key,label);
+  const sort=field(listTop,'Сортировка','dialog-sort','select');
+  option(sort,'status','Сначала заинтересованные');option(sort,'recent','Сначала недавние');
+  for(const control of [statusFilter,sort])control.addEventListener('change',()=>{renderList();});
   const search=el('input');search.name='search';search.type='search';search.placeholder='Поиск по диалогам';search.setAttribute('aria-label','Поиск по диалогам');listTop.append(search);
   const list=el('div',undefined,'messages-list');list.setAttribute('aria-label','Диалоги с исходящими');left.append(list);
   const tools=el('details',undefined,'messages-tools');tools.append(el('summary','Управление контактами'));
@@ -129,15 +135,20 @@
     const rows=Array.isArray(data.items)?data.items:[];
     if(channel==='telegram')tgNames=telegramCompanies(rows);
     items=rows.map(item=>scopeContact(item,activeAccount())).filter(item=>contactHistory(item).known&&(channel!=='telegram'||!needle||[title(item),telegramIdentity(item,tgNames).company,item.user_id,item.facts?.name,item.facts?.contact_name,item.facts?.city,item.facts?.address,chatEndpoint(item),...(!activeAccount()?item.channels?.telegram||[]:[])].some(v=>String(v??'').toLocaleLowerCase('ru').includes(needle)))).sort((a,b)=>(lastOutgoing(b)-lastOutgoing(a))||title(a).localeCompare(title(b),'ru'));
-    if(selected&&!items.some(item=>item.id===selected.id))clearSelection();renderList();}
+    if(selected){const fresh=items.find(item=>item.id===selected.id||(selected.lead_id&&item.lead_id===selected.lead_id));if(fresh)selected=fresh;else clearSelection();}renderList();}
    catch(e){if(!disposed&&token===listGeneration){list.replaceChildren();count.textContent='Список недоступен';notice.textContent=e.message;}}
   }
   function renderList(){
-   count.textContent=String(items.length);list.replaceChildren();
+   const visible=items.filter(item=>channel!=='telegram'||!statusFilter.value||(item.status||'new')===statusFilter.value);
+   const priority=item=>{const n=rank.indexOf(item.status||'new');return n<0?rank.length:n;};
+   if(channel==='telegram'&&sort.value==='status')visible.sort((a,b)=>priority(a)-priority(b));
+   if(selected&&!visible.some(item=>item.id===selected.id))clearSelection();
+   count.textContent=String(visible.length);list.replaceChildren();
+   if(!visible.length&&items.length){placeholder(list,'Нет диалогов с этим статусом','Выберите другой статус.');return;}
    if(!items.length)placeholder(list,search.value.trim()?'Ничего не найдено':'Нет диалогов с исходящими',search.value.trim()?'Попробуйте другое имя или адрес.':activeAccount()?'Для этого аккаунта нет сохранённых подтверждений исходящих. История может быть неполной.':'Здесь появятся только контакты, которым уже писали по доступной истории.');
-   for(const item of items){const h=contactHistory(item),b=button('',()=>open(item,true),'messages-contact');b.dataset.id=item.id;b.setAttribute('aria-pressed',String(selected?.id===item.id));
+   for(const item of visible){const h=contactHistory(item),b=button('',()=>open(item,true),'messages-contact');b.dataset.id=item.id;b.setAttribute('aria-pressed',String(selected?.id===item.id));
     const text=el('span',undefined,'messages-row-text'),row=el('span',undefined,'messages-row-title'),stamp=lastOutgoing(item);row.append(el('strong',title(item)));if(Number.isFinite(stamp))row.append(el('small',dateText(stamp,{day:'numeric',month:'short'})));
-    const address=chatEndpoint(item),subtitle=channel==='telegram'?companyLine(item):(h.state==='accepted'?'Принято провайдером':'Есть исходящее')+(address&&address!==title(item)?' · '+address:'');const caption=el('small',subtitle,'messages-row-subtitle');caption.title=subtitle;text.append(row,caption);b.append(avatar(item),text);list.append(b);}
+    const address=chatEndpoint(item),subtitle=channel==='telegram'?companyLine(item):(h.state==='accepted'?'Принято провайдером':'Есть исходящее')+(address&&address!==title(item)?' · '+address:'');const caption=el('small',subtitle,'messages-row-subtitle');caption.title=subtitle;text.append(row,caption);if(channel==='telegram')text.append(el('small',statusLabels[item.status||'new']||'Новый','dialog-status'));b.append(avatar(item),text);list.append(b);}
   }
   async function open(item,focus=false){
    if(!contactHistory(item).known)return;
@@ -196,6 +207,25 @@
    summary.append(el('p','Охват: только локально сохранённые данные, не полная история провайдера. Диалоги: '+(scans[h.coverage.threads]||'неизвестно')+'; рассылки: '+(scans[h.coverage.mailings]||'неизвестно')+'.','lw-muted'));
    summary.append(el('p',h.known?'Есть сохранённое подтверждение обращения. «Принято» означает принятие провайдером, не подтверждение доставки. Счётчики отражают записи и диалоги, могут пересекаться и не равны числу уникальных сообщений.':'Сохранённых данных недостаточно для подтверждения обращения. Это не означает, что контакту не писали.','lw-muted'));
    evidenceDetails.append(summary);
+   if(channel==='telegram'){
+    const item=selected,current=detail?.status||item.status||'new',choice=field(info,'Статус лида','dialog-status','select');
+    for(const key of rank)option(choice,key,statusLabels[key]);
+    if(!rank.includes(current))option(choice,current,statusLabels[current]||current);
+    choice.value=current;
+    choice.addEventListener('change',async()=>{
+     choice.disabled=true;
+     try{
+      const saved=item.lead_id?await request(leadPath(item.lead_id),'PATCH',{revision:detail?.revision||item.revision,changes:{status:choice.value}}):
+       await request('/api/messages/dialog-status','POST',{id:item.id,status:choice.value});
+      if(disposed||token!==generation)return;
+      Object.assign(item,{status:saved.status,revision:saved.revision,lead_id:saved.id});
+      if(detail)Object.assign(detail,{status:saved.status,revision:saved.revision});
+      notice.textContent='Статус сохранён.';await reload();
+      if(selected&&token===generation){const fresh=items.find(r=>r.lead_id===saved.id);if(fresh)await open(fresh);}
+     }catch(e){if(token===generation){choice.value=item.status||current;notice.textContent=e.message;}}
+     finally{choice.disabled=false;}
+    });
+   }
    if(selected.history_only){
     placeholder(body,h.state==='accepted'?'Отправка принята провайдером':'Исходящее подтверждено','Текст переписки не загружен. Сохранены только сведения об исходящем.');
     return;
@@ -242,8 +272,33 @@
     if(channel==='vk')adapter.textContent+=' Чтение и отправка ЛС от личного аккаунта пока не реализованы; вход сохранён отдельно.';
     if(channel==='email')adapter.textContent+=' История может быть частичной: проверяйте охват и папки, не считайте INBOX полной цепочкой.';
    }
+   const composer=el('section',undefined,'dialog-composer');if(channel==='telegram')body.append(composer);
+   function renderComposer(thread){
+    composer.replaceChildren();if(channel!=='telegram'||!thread)return;
+    const input=field(composer,'Черновик ответа','reply-draft','textarea');
+    input.value=drafts.get(thread.id)||'';input.addEventListener('input',()=>drafts.set(thread.id,input.value));
+    const result=el('div',undefined,'dialog-suggestion'),feedback=el('p','','lw-muted');
+    feedback.setAttribute('role','status');let variant=0;
+    const propose=button('Предложить следующее сообщение',()=>generate(0));
+    propose.disabled=!thread.messages?.some(m=>m.text?.trim()&&!m.deleted&&!m.failed);
+    if(propose.disabled)feedback.textContent='Для подсказки нужен сохранённый текст диалога.';
+    composer.append(propose,feedback,result);
+    async function generate(n){
+     propose.disabled=true;for(const b of result.querySelectorAll('button'))b.disabled=true;
+     feedback.textContent='Готовим вариант…';
+     try{
+      const answer=await request('/api/messages/contacts/'+encodeURIComponent(data.id)+'/suggest','POST',{thread_id:thread.id,variant:n});
+      if(disposed||token!==generation||threadChoice.value!==thread.id||!result.isConnected)return;
+      variant=n;result.replaceChildren(el('strong',answer.topic),el('p',answer.text));
+      result.append(button('Вставить',()=>{input.setRangeText(answer.text,input.selectionStart,input.selectionEnd,'end');drafts.set(thread.id,input.value);input.focus();}),
+       button('Ещё вариант',()=>generate(variant+1)));
+      feedback.textContent=answer.cached?'Из сохранённых подсказок.':'Вариант готов.';
+     }catch(e){if(result.isConnected)feedback.textContent=e.message;}
+     finally{propose.disabled=false;for(const b of result.querySelectorAll('button'))b.disabled=false;}
+    }
+   }
    function renderTimeline(){
-    timeline.replaceChildren();const t=threads.find(v=>v.id===threadChoice.value);if(!t){placeholder(timeline,'Переписка не привязана','Выбрать аккаунт и привязать контакт можно в настройках диалога.');update();return;}
+    timeline.replaceChildren();const t=threads.find(v=>v.id===threadChoice.value);renderComposer(t);if(!t){placeholder(timeline,'Переписка не привязана','Выбрать аккаунт и привязать контакт можно в настройках диалога.');update();return;}
     const c=t.coverage||{},reply=t.reply||{};
     timeline.append(el('p',reply.stale||c.error?'История может быть устаревшей':c.history_complete===true?'Сохранённая история':'Сохранённая история · охват неполный','messages-chat-note'));
     if(!(t.messages||[]).length)placeholder(timeline,'Текст переписки не сохранён','Это не означает, что переписки не было.');
@@ -254,7 +309,7 @@
    }
    threadChoice.addEventListener('change',()=>{activeThread=threadChoice.value;renderTimeline();});for(const n of [accountChoice,endpointChoice,check])n.addEventListener('change',update);renderTimeline();
   }
-  for(const [key,label]of Object.entries(CHANNELS)){const b=button(label,()=>{if(channel===key)return;channel=key;manualProvider.value=key;historyImport.hidden=key!=='telegram';renderAccountFilter();clearSelection();items=[];list.replaceChildren();for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.dataset.provider===key));notice.textContent='';reload();});b.dataset.provider=key;b.setAttribute('aria-pressed',String(key===channel));tabs.append(b);}
+  for(const [key,label]of Object.entries(CHANNELS)){const b=button(label,()=>{if(channel===key)return;channel=key;for(const c of [statusFilter,sort])c.parentElement.hidden=key!=='telegram';manualProvider.value=key;historyImport.hidden=key!=='telegram';renderAccountFilter();clearSelection();items=[];list.replaceChildren();for(const n of tabs.children)n.setAttribute('aria-pressed',String(n.dataset.provider===key));notice.textContent='';reload();});b.dataset.provider=key;b.setAttribute('aria-pressed',String(key===channel));tabs.append(b);}
   search.addEventListener('input',()=>{win.clearTimeout(searchTimer);searchTimer=win.setTimeout(()=>{clearSelection();reload();},250);});
   function destroy(){disposed=true;++generation;++listGeneration;win.clearTimeout(searchTimer);for(const c of controllers)c.abort();}
   win.addEventListener('pagehide',destroy,{once:true});empty();

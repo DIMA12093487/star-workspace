@@ -434,3 +434,15 @@ body #workspace-sidebar .nav-dropdown-list :is(button,a):hover:not(:disabled){
  background:#283b4c;border-color:#668b9e;color:var(--text);text-decoration:none;box-shadow:inset 0 1px 0 #8fb9e014;transform:none;
  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;
 }
+
+.filter-presets{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.filter-presets label,.owner-profile .ai-row{display:grid;gap:4px;min-width:0}
+.filter-presets select{max-width:min(100%,32ch)}
+.filter-presets [role=status],.owner-profile [role=status]{color:var(--muted)}
+.owner-profile{display:grid;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.owner-profile button{justify-self:start}
+.owner-profile textarea{min-height:4em;resize:vertical}
+.slot-catalog{margin:10px 0;color:var(--text)}
+.slot-catalog summary{cursor:pointer}
+.slot-catalog dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 12px}
+.slot-catalog dd{margin:0;color:var(--muted)}

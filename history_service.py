@@ -25,10 +25,10 @@ def safe(path):
 
 
 class HistoryCandidates:
-    def __init__(self,registry,project_root,*,import_factory=HistoryImport):
+    def __init__(self,registry,project_root,*,import_factory=HistoryImport,data_dir=None):
         # project_root is server construction authority, never an HTTP field.
         self.registry=registry
-        self.path=Path(project_root)/'.runtime'/'telegram-history-candidates.json'
+        self.path=(Path(data_dir) if data_dir is not None else Path(project_root)/'.runtime')/'telegram-history-candidates.json'
         self.import_factory=import_factory
         self._operation=threading.Lock()
 

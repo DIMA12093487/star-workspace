@@ -948,9 +948,33 @@ function mount(doc,environment={}){
  }
  function persist(){draft=readDraft();saveDraft(storage,draft);syncDisabled();syncNiches();}
  function restoreSettings(settings){draft=fromJobSettings(settings);selectedNiches=draft.queries.slice();for(const key of fields){const node=$(key.replaceAll('_','-'));if(!node)continue;if(typeof defaults[key]==='boolean')node.checked=draft[key];else node.value=draft[key]??'';}$('query').value=draft.pending_query||'';saveDraft(storage,draft);syncDisabled();syncNiches();}
+ const presetKey='repustar.search.presets.v1',presetChoice=$('filter-presets');
+ function readPresets(){const saved=JSON.parse(storage.getItem(presetKey)||'[]');return saved.filter(p=>typeof p?.name==='string'&&p.filters&&Array.isArray(p.filters.queries));}
+ function renderPresets(presets,name=''){
+  presetChoice.replaceChildren(new win.Option('Выберите пресет',''));
+  for(const preset of presets)presetChoice.add(new win.Option(preset.name,preset.name));
+  presetChoice.value=name;$('filter-preset-delete').disabled=!presetChoice.value;
+ }
+ function presetAction(action){try{action(readPresets());}catch{text('preset-feedback','Хранилище пресетов недоступно.');}}
+ presetAction(presets=>renderPresets(presets));
+ $('filter-preset-save').addEventListener('click',()=>presetAction(presets=>{
+  const name=win.prompt('Название пресета')?.trim();if(!name)return;
+  if(presets.some(p=>p.name===name)&&!win.confirm('Заменить пресет «'+name+'»?'))return;
+  const next=[...presets.filter(p=>p.name!==name),{name,filters:readDraft()}];
+  storage.setItem(presetKey,JSON.stringify(next));renderPresets(next,name);text('preset-feedback','Пресет сохранён.');
+ }));
+ presetChoice.addEventListener('change',()=>presetAction(presets=>{
+  const saved=presets.find(p=>p.name===presetChoice.value);
+  $('filter-preset-delete').disabled=!saved;
+  if(saved){restoreSettings({...saved.filters,_coverage_version:3});text('preset-feedback','Фильтры применены.');}
+ }));
+ $('filter-preset-delete').addEventListener('click',()=>presetAction(presets=>{
+  const next=presets.filter(p=>p.name!==presetChoice.value);
+  storage.setItem(presetKey,JSON.stringify(next));renderPresets(next);text('preset-feedback','Пресет удалён.');
+ }));
  $('query-add').addEventListener('click',addPending);
  $('query').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();addPending();}});
- $('settings').addEventListener('reset',event=>{event.preventDefault();selectedNiches=[];draft={...defaults};for(const node of $('settings').querySelectorAll('input,select')){if(node.type==='checkbox')node.checked=false;else if(node.tagName==='SELECT')node.selectedIndex=0;else node.value='';}persist();renderNiches();text('niche-feedback','');});
+ $('settings').addEventListener('reset',event=>{event.preventDefault();$('filter-preset-delete').disabled=true;text('preset-feedback','');selectedNiches=[];draft={...defaults};for(const node of $('settings').querySelectorAll('input,select')){if(node.type==='checkbox')node.checked=false;else if(node.tagName==='SELECT')node.selectedIndex=0;else node.value='';}persist();renderNiches();text('niche-feedback','');});
  $('clear-niches').addEventListener('click',()=>{selectedNiches=[];$('query').value='';text('niche-feedback','');persist();$('query').focus();});
  $('settings').addEventListener('input',persist);$('settings').addEventListener('change',persist);
  $('catalog-toggle').addEventListener('click',()=>{catalogOpen=!catalogOpen;if(catalogOpen)shuffleCatalog();$('catalog-toggle').setAttribute('aria-expanded',String(catalogOpen));text('catalog-toggle',catalogOpen?'Свернуть':'Развернуть');$('catalog-tools').hidden=!catalogOpen;renderNiches();});
@@ -1068,6 +1092,7 @@ function mount(doc,environment={}){
   target.replaceChildren();
   for(const entry of entries){const row=entry.row,tr=el('tr'),name=el('td'),button=el('button',row.name||'Без названия','company-name');button.type='button';button.addEventListener('click',()=>showDetails(row,entry.jobId,entry.source));name.append(button);
    if(leadMode&&archived&&leadTable){const actions=el('div',undefined,'lead-row-title');actions.append(button,leadTable.editButton(row,entry.jobId,entry.source,true));name.append(actions);}
+   if(leadMode&&row.lead_status)name.append(el('small',win.RepustarLeads?.statusLabels?.[row.lead_status]||row.lead_status,'history-origin'));
    if(row.address)name.append(el('small',row.address,'company-address'));
    const links=el('div',undefined,'company-links'),maps=rowMapsUrl(row);if(maps){const a=link(maps,row.source==='2gis'?'2ГИС':row.source==='google'?'Google Карты':'Яндекс.Карты');a.classList.add('maps-link');links.append(a);}if(leadMode&&yandexMapsUrl(row.yandex_card?.url)&&row.yandex_card.url!==maps){const a=link(row.yandex_card.url,'Яндекс Карты');a.classList.add('maps-link');links.append(a);}if(safeUrl(row.site))links.append(link(row.site,'Сайт'));if(links.childElementCount)name.append(links);
    if(archived){const date=new Date(entry.foundAt),stamp=Number.isFinite(date.getTime())?new Intl.DateTimeFormat('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(date):'Дата не указана';name.append(el('small',(leadMode?(leadTable?.sourceName(entry.source)||'')+' · ':'')+stamp,'history-origin'));}

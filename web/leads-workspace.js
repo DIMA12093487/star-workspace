@@ -4,7 +4,7 @@
  */
 (function (global) {
   'use strict';
-  const STATUS = {new:'Новый',prepared:'Подготовлен',followup:'Повторный контакт',client:'Клиент',declined:'Отказ',blocked:'Стоп-лист'};
+  const STATUS = {new:'Новый',replied:'Ответил',interested:'Заинтересован',paid:'Оплатил',prepared:'Подготовлен',followup:'Повторный контакт',client:'Клиент',declined:'Отказ',blocked:'Стоп-лист'};
   const REPLY = {not_checked:'Не проверено',not_contacted:'Нет исходящих в охвате',waiting:'Ожидаем ответ',replied:'Есть входящее'};
   const CHANNEL = {telegram:'Telegram',telegram_channel:'Telegram-канал',telegram_bot:'Telegram-боты',whatsapp:'WhatsApp',email:'Почта',phone:'Телефон',vk:'VK',vk_community:'VK-сообщество'};
   const STORE = 'repustar.leads.view.v1';
@@ -302,7 +302,7 @@
         function syncStart(){start.disabled=overLimit()||!!composeError()||!checked.size||!accountBox.querySelector('input:checked:not(:disabled)')||sending||recovering||!!blockedAttempt();}
         function invalidate(){++actionEpoch;syncStart();if(!attempt&&!sending)result.textContent='';}
         const offerBox=el('details',undefined,'mw-template-box');offerBox.append(el('summary','Шаблоны'));
-        const offerSelect=el('select');offerSelect.setAttribute('aria-label','Шаблон со слотами');offerSelect.append(el('option','— Выбери шаблон —'));offerBox.append(offerSelect);
+        const offerSelect=el('select');offerSelect.setAttribute('aria-label','Шаблон со слотами');offerSelect.append(new win.Option('— Выбери шаблон —',''));offerBox.append(offerSelect);
         const offerApply=button('Применить к выбранной точке',async()=>{
           const ref=checked.size?[...checked.values()][0]:null;
           if(!ref){message.textContent='Выбери точку в списке выше — шаблон подставит её данные.';return;}
@@ -313,8 +313,8 @@
           catch(e){message.textContent=errorText(e);}finally{offerApply.disabled=false;}
         });offerBox.append(offerSelect,offerApply);
         fetch('/api/mailings/settings',{headers:{'X-Repustar-Request':'1'}}).then(r=>r.json()).then(s=>{
-          offerSelect.replaceChildren();offerSelect.append(el('option','— Выбери шаблон —'));for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;offerSelect.append(o);}
-          if(!offerSelect.children.length){const o=el('option','Нет шаблонов');o.value='';offerSelect.append(o);offerApply.disabled=true;}
+          offerSelect.replaceChildren();offerSelect.append(new win.Option('— Выбери шаблон —',''));for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;offerSelect.append(o);}
+          if(!s.templates?.length){offerSelect.options[0].text='Нет шаблонов';offerApply.disabled=true;}
         }).catch(()=>{offerBox.append(el('p','Не удалось загрузить шаблоны','lw-muted'));});
         panel.append(offerBox);
         const {dropdown:accountDropdown,list:accountBox,sync:syncAccountCount}=composeAccounts();
@@ -364,7 +364,7 @@
       const vkHeader=el('header');vkHeader.append(el('h2','VK'));vkPanel.append(vkHeader);
       const vkDraft=field(vkPanel,'Текст обращения','compose_vk',channelDrafts.vk||'','textarea');
       const vkOfferBox=el('details',undefined,'mw-template-box');vkOfferBox.append(el('summary','Шаблоны'));
-      const vkOfferSelect=el('select');vkOfferSelect.setAttribute('aria-label','Шаблон со слотами для VK');vkOfferSelect.append(el('option','— Выбери шаблон —'));vkOfferBox.append(vkOfferSelect);
+      const vkOfferSelect=el('select');vkOfferSelect.setAttribute('aria-label','Шаблон со слотами для VK');vkOfferSelect.append(new win.Option('— Выбери шаблон —',''));vkOfferBox.append(vkOfferSelect);
       const vkOfferApply=button('Применить к выбранной точке',async()=>{
         const ref=checked.size?[...checked.values()][0]:null;
         if(!ref){vkOfferBox.querySelectorAll('.lw-muted').forEach(function(x){x.remove();});vkOfferBox.append(el('p','Выбери точку галочкой «В рассылку» в списке выше.','lw-muted'));return;}
@@ -375,8 +375,8 @@
         catch(e){vkSendResult.textContent=errorText(e);}finally{vkOfferApply.disabled=false;}
       });vkOfferBox.append(vkOfferSelect,vkOfferApply);
       fetch('/api/mailings/settings',{headers:{'X-Repustar-Request':'1'}}).then(r=>r.json()).then(s=>{
-        vkOfferSelect.replaceChildren();vkOfferSelect.append(el('option','— Выбери шаблон —'));for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;vkOfferSelect.append(o);}
-        if(!vkOfferSelect.children.length){const o=el('option','Нет шаблонов');o.value='';vkOfferApply.disabled=true;}
+        vkOfferSelect.replaceChildren();vkOfferSelect.append(new win.Option('— Выбери шаблон —',''));for(const t of (s.templates||[])){const o=el('option',t.title||'Шаблон');o.value=t.id;vkOfferSelect.append(o);}
+        if(!s.templates?.length){vkOfferSelect.options[0].text='Нет шаблонов';vkOfferApply.disabled=true;}
       }).catch(()=>{});
       vkPanel.append(vkOfferBox);
       const vkOverLimit=composeCounter(vkDraft,2000),vkLinks=el('div',undefined,'mw-preview');
@@ -433,16 +433,14 @@
         // Прямой сбор VK-ссылок: typedContacts отбрасывает профили с неподтверждённым типом,
         // а каталог-правки и снапшот уже содержат готовые адресаты.
         const addVkEndpoints=list=>{for(const raw of Array.isArray(list)?list:[]){const m=typeof raw==='string'?raw.match(/^https:\/\/(?:www\.|m\.)?vk\.(?:ru|com)\/([A-Za-z0-9][A-Za-z0-9_.-]{0,99})\/?$/i):null;if(!m)continue;const slug=m[1].toLowerCase();if(/^(?:wall|photo|video|topic|gim|write|app|clip|album|product)-?\d/i.test(slug))continue;if(['feed','im','login','away.php','join','search','settings','groups','friends','restore','support','market','services','help','clips','video','apps','photos','audios','cdek.shopping','upsetttttt'].includes(slug))continue;endpoints.set('/'+slug,raw);}};
-        let typedVK=null,typedVC=null;
         if(catalog){addVkEndpoints(catalog.vk);addVkEndpoints(catalog.vk_community);}
-        else{const typed=historyAPI.typedContacts(lead||entry.row);typedVK=typed.vk;typedVC=typed.vk_community;addVkEndpoints(typedVK);addVkEndpoints(typedVC);}
+        else{const typed=historyAPI.typedContacts(lead||entry.row);addVkEndpoints(typed.vk);addVkEndpoints(typed.vk_community);}
         if(endpoints.size===1&&lead&&!['blocked','declined','refused'].includes(lead.status))vkRequest={ref,endpoint:[...endpoints.values()][0],company:entry.row.name||'Выбранная компания'};
         else if(endpoints.size===1&&!lead)vkLinks.append(el('p','Откройте карточку кнопкой «Написать», чтобы сохранить компанию в лидах, затем вернитесь в рассылку.'));
         syncVkButton();
-        if(!endpoints.size){(window.__catDbg=window.__catDbg||[]).push('miss: cat='+(catalog?'yes':'null')+' typedVK='+JSON.stringify(typedVK)+' typedVC='+JSON.stringify(typedVC)+' hasLead='+!!lead);vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
+        if(!endpoints.size){vkLinks.textContent='Нет подтверждённого контакта VK для отправки.';}
         else if(endpoints.size>1)vkLinks.textContent='У компании несколько контактов VK. Получатель неоднозначен.';
         else if(lead&&!vkRequest)vkLinks.textContent='Для этой компании отправка запрещена.';
-        (window.__catDbg=window.__catDbg||[]).push('end endp='+endpoints.size+' vkReq='+(vkRequest?'set':'null')+' lead='+(lead?lead.status:'none'));
       }
       root.addEventListener('mailing-vk-selection-render',renderVKRecipients);
       root.addEventListener('mailing-selection-change',renderVKRecipients);
@@ -755,5 +753,5 @@
     showEmpty();request('/accounts').then(data=>{accounts=data.items||[];}).catch(()=>{}).finally(()=>{if(!disposed)reload();});
     return {reload,setSelection(value){selection=value;importButton.disabled=!selection?.keys?.length;},destroy(){disposed=true;stopRefresh();doc.removeEventListener('visibilitychange',visibility);win.removeEventListener('pagehide',pagehide);++epoch;++listEpoch;win.clearTimeout(timer);for(const c of requests)c.abort();doc.removeEventListener('keydown',keydown);win.removeEventListener('popstate',pop);root.replaceChildren();}};
   }
-  global.RepustarLeads={mount};
+  global.RepustarLeads={mount,statusLabels:STATUS};
 })(window);

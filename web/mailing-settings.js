@@ -5,29 +5,9 @@
 (function () {
   'use strict';
 
-  var SLOTS = [
-    ['название', 'имя компании'],
-    ['город', 'город компании'],
-    ['ниша', 'чем занимается компания'],
-    ['точек', 'сколько точек/филиалов'],
-    ['адрес', 'адрес главной точки'],
-    ['рейтинг', 'рейтинг главной точки'],
-    ['отзывы', 'число отзывов у главной точки'],
-    ['худшая', 'самая плохая точка: адрес — рейтинг'],
-    ['лучшей', 'самая хорошая точка: адрес — рейтинг'],
-    ['плохие', 'все точки ниже порога: адрес — рейтинг, через запятую'],
-    ['плохие 3', '3 худшие точки ниже порога'],
-    ['сайт', 'адрес сайта компании'],
-    ['vk', 'их страница VK'],
-    ['telegram', 'их Telegram'],
-    ['whatsapp', 'их WhatsApp'],
-    ['дата', 'сегодняшняя дата']
-  ];
+  var slots = [];
 
-  function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-
-  var settingsModal, templatesModal;
 
   function fetchSettings() {
     return fetch('/api/mailings/settings', { headers: { 'X-Repustar-Request': '1' } })
@@ -92,39 +72,6 @@
     return box;
   }
 
-  function openTemplates() {
-    templatesModal.hidden = false;
-    var statusEl = $('mt-status');
-    statusEl.textContent = 'Загружаю…';
-    var list = $('mt-templates');
-    list.innerHTML = '';
-    fetchSettings().then(function (s) {
-      (s.templates || []).forEach(function (t) { list.appendChild(templateBox(t)); });
-      statusEl.textContent = '';
-    }).catch(function () { statusEl.textContent = 'Не удалось загрузить шаблоны'; });
-  }
-
-  function saveTemplates() {
-    var statusEl = $('mt-status');
-    statusEl.textContent = 'Сохраняю…';
-    var templates = Array.prototype.map.call($('mt-templates').querySelectorAll('.ms-template'), function (box) {
-      return {
-        id: box.dataset.id || '',
-        title: box.querySelector('.ms-t-title').value,
-        text: box.querySelector('.ms-t-text').value
-      };
-    });
-    pushSettings({ templates: templates })
-      .then(function (res) {
-        if (!res.ok) { statusEl.textContent = 'Ошибка: ' + ((res.j && res.j.error) || 'не сохранено'); return; }
-        var list = $('mt-templates');
-        list.innerHTML = '';
-        (res.j.templates || []).forEach(function (t) { list.appendChild(templateBox(t)); });
-        statusEl.textContent = 'Сохранено ✓';
-      })
-      .catch(function () { statusEl.textContent = 'Ошибка сети — не сохранено'; });
-  }
-
   function openBracketBefore(text, caret) {
     for (var i = caret - 1; i >= 0; i--) {
       if (text[i] === ']') return -1;
@@ -139,7 +86,7 @@
 
   function showSuggest(area, query) {
     var q = query.toLowerCase();
-    var items = SLOTS.filter(function (s) { return q === '' || s[0].toLowerCase().indexOf(q) === 0; });
+    var items = slots.filter(function (s) { return s.name.toLowerCase().startsWith(q); });
     hideSuggest();
     if (!items.length) return;
     suggestEl = document.createElement('div');
@@ -147,8 +94,8 @@
     items.slice(0, 10).forEach(function (s) {
       var row = document.createElement('div');
       row.className = 'ms-suggest-item';
-      row.innerHTML = '<b>[' + esc(s[0]) + ']</b><small>' + esc(s[1]) + '</small>';
-      row.addEventListener('mousedown', function (e) { e.preventDefault(); applySlot(area, s[0]); });
+      row.innerHTML = '<b>[' + esc(s.example) + ']</b><small>' + esc(s.description) + '</small>';
+      row.addEventListener('mousedown', function (e) { e.preventDefault(); applySlot(area, s.example); });
       suggestEl.appendChild(row);
     });
     area.parentElement.appendChild(suggestEl);
@@ -207,8 +154,9 @@
     var root = opts.root;
     root.innerHTML =
       '<div class="ms-page">' +
-      '<header class="workspace-heading"><div><h2>Шаблоны писем</h2><p class="hint">Панель сама выберет подходящий шаблон для каждого лида и подставит его данные вместо слотов. Наберите «[» в тексте — появятся подсказки.</p></div>' +
+      '<header class="workspace-heading"><div><h2>Шаблоны писем</h2><p class="hint">Выберите шаблон в рассылке, чтобы подставить данные точки. Наберите «[» в тексте — появятся подсказки.</p></div>' +
       '<button id="mt-page-add" class="primary workspace-primary" type="button">+ Добавить шаблон</button></header>' +
+      '<details class="slot-catalog"><summary>Доступные слоты</summary><dl></dl></details>' +
       '<div id="mt-page-templates"></div>' +
       '<div class="ms-actions"><button id="mt-page-save" class="primary workspace-primary" type="button">Сохранить</button></div>' +
       '<div id="mt-page-status" class="ms-status" role="status"></div>' +
@@ -219,6 +167,12 @@
     function load() {
       statusEl.textContent = 'Загружаю…';
       fetchSettings().then(function (s) {
+        slots=s.slots||[];
+        var catalog=root.querySelector('.slot-catalog dl');catalog.replaceChildren();
+        slots.forEach(function(slot){
+          var name=doc.createElement('dt'),description=doc.createElement('dd');
+          name.textContent='['+slot.name+']';description.textContent=slot.description;catalog.append(name,description);
+        });
         list.innerHTML = '';
         (s.templates || []).forEach(function (t) { list.appendChild(templateBox(t)); });
         statusEl.textContent = '';

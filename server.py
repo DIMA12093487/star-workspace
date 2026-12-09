@@ -899,7 +899,7 @@ class Handler(BaseHTTPRequestHandler):
                     from mailing_personalize_api import handle as _personalize
                     status,data=_personalize(self.command,self.path,payload,resolver=store.get,settings_path=store.path/'ai-settings.json')
                     return self.reply(status,data)
-                if self.path=='/api/mailings/ai-settings' or self.path=='/api/mailings/ai-test':
+                if self.path in ('/api/mailings/ai-settings','/api/mailings/ai-test','/api/mailings/owner-profile'):
                     from ai_settings_api import handle as _ai_settings
                     status,data=_ai_settings(self.command,self.path,payload,settings_path=store.path/'ai-settings.json')
                     return self.reply(status,data)
@@ -1223,7 +1223,7 @@ class LocalServer(ThreadingHTTPServer):
         with self._lead_readers_lock:
             if self._telegram_history is None:
                 from history_service import HistoryCandidates
-                self._telegram_history=HistoryCandidates(registry,Path(__file__).resolve().parent)
+                self._telegram_history=HistoryCandidates(registry,Path(__file__).resolve().parent,data_dir=self.manager.store.path)
             return self._telegram_history
     def lead_account_choices(self):
         # Passive capability projection. Never decrypt credentials or open inboxes.

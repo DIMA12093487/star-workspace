@@ -47,7 +47,12 @@ def provider_from_settings(settings_path, env=None):
             "https://api.z.ai/api/coding/paas/v4").strip()
     model = (data.get("model") or env.get("RZP_AI_MODEL") or "glm-5.4").strip()
     try:
-        return ZaiProvider(api_key=key, base_url=base, model=model)
+        from ai_settings_api import owner_profile, PROFILE_FIELDS
+        profile = owner_profile(Path(settings_path))
+        selected = {PROFILE_FIELDS[k]:v for k,v in profile.items() if v}
+        context = ('Профиль владельца, для персонализации ответа: ' +
+                   json.dumps(selected, ensure_ascii=False)) if selected else ''
+        return ZaiProvider(api_key=key, base_url=base, model=model, owner_context=context)
     except ValueError:
         return None
 
@@ -90,6 +95,8 @@ def personalize_selection(selection, resolver, service_text="", tone="normal", p
             "category": (facts_row.get("category") or ""),
             "city": (facts_row.get("city") or ""),
             "site": (facts_row.get("site") or None),
+            "rating": facts_row.get("rating"),
+            "reviews_count": facts_row.get("reviews", facts_row.get("reviews_count")),
         }
         result = draft_message(company, {"service_text": service_text, "tone": tone}, provider=provider)
         drafts[key] = {"name": company["name"], "text": result["text"], "provider": result["provider"],

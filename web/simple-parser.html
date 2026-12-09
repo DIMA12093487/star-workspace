@@ -34,6 +34,9 @@
 <form id="settings" class="panel settings">
 
 <div class="filter-panel-heading"><h2 class="search-title">Поиск компаний</h2><button id="reset-filters" class="reset-filters" type="reset">Сбросить настройки</button></div>
+<div class="filter-presets"><label>Наборы фильтров <select id="filter-presets"></select></label>
+<button type="button" id="filter-preset-save">Сохранить как пресет</button>
+<button type="button" id="filter-preset-delete" disabled>Удалить пресет</button><span id="preset-feedback" role="status"></span></div>
 <div class="search-query">
 <div class="query-heading"><label for="query">Ниши</label><button id="clear-niches" type="button" hidden>Снять выбор</button></div>
 <div class="query-add-row"><input id="query" name="query" placeholder="Введите нишу" autocomplete="off"><button id="query-add" type="button">Добавить</button></div>

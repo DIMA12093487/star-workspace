@@ -91,3 +91,12 @@
  #messages .messages-tabs button{min-height:44px;padding:4px 9px;font-size:12px}
  #messages .messages-tools summary,#messages .messages-chat-info summary{min-height:44px}
 }
+
+#messages .messages-list-top label:not([hidden]),#messages .dialog-composer label{display:grid;gap:4px;margin-bottom:6px}
+#messages .dialog-status{color:var(--msg-accent);font-size:11px}
+#messages .dialog-composer{display:grid;gap:6px;flex:none;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--msg-pane)}
+#messages .dialog-composer textarea{min-height:4em;resize:vertical}
+#messages .dialog-composer button{justify-self:start}
+#messages .dialog-composer p{margin:4px 0;white-space:pre-wrap}
+#messages .dialog-suggestion button{margin:4px 8px 0 0}
+#messages .dialog-composer :is(.dialog-suggestion,p):empty{display:none}

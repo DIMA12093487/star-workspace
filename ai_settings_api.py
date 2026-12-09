@@ -18,6 +18,28 @@ DEFAULT_MODEL = "glm-5.4"
 DEFAULT_BASE_URL = "https://api.z.ai/api/coding/paas/v4"
 
 
+PROFILE_FIELDS = {'name':'Имя','activity':'Чем занимаюсь','experience':'Опыт/цифры',
+                  'benefit':'Чем полезен клиенту','city':'Город'}
+
+
+def owner_profile(settings_path):
+    data = load_settings(settings_path.with_name('owner-profile.json'))
+    return {k:data[k] if isinstance(data.get(k),str) else '' for k in PROFILE_FIELDS}
+
+
+def _profile_request(method, settings_path, payload):
+    if method == 'GET':
+        return 200, owner_profile(settings_path)
+    if method != 'POST':
+        return 405, {'error':'Метод не разрешён'}
+    if (not isinstance(payload,dict) or set(payload) != PROFILE_FIELDS.keys() or
+            any(not isinstance(v,str) or len(v)>1500 for v in payload.values())):
+        return 400, {'error':'Проверьте поля профиля. Допустимо до 1500 символов на поле.'}
+    values = {k:v.strip() for k,v in payload.items()}
+    atomic_write(settings_path.with_name('owner-profile.json'),json.dumps(values,ensure_ascii=False).encode())
+    return 200, values
+
+
 def _mask(key):
     key = (key or "").strip()
     if not key:
@@ -84,18 +106,14 @@ def ai_test(settings_path, provider_factory=None):
             text = f'{text} (в поле указана модель: {model})'
         return {'ok': True, 'text': text, 'model': model}
     except Exception as error:
-        detail = str(error)[:300]
-        body = getattr(error, 'read', None)
-        if callable(body):
-            try:
-                detail += ' | ответ сервиса: ' + body().decode('utf-8', 'replace')[:300]
-            except Exception:
-                pass
-        code = getattr(error, 'code', '')
-        return {'ok': False, 'error': (('код ' + str(code) + ' — ') if code != '' else '') + detail, 'model': model}
+        code = getattr(error, 'code', None)
+        return {'ok': False, 'error': 'Модель недоступна' + (f' (HTTP {code})' if type(code) is int else ''),
+                'model': model}
 
 
 def handle(command, path, payload, settings_path, provider_factory=None):
+    if path == '/api/mailings/owner-profile':
+        return _profile_request(command,settings_path,payload)
     if path.endswith('/api/mailings/ai-test'):
         if command != 'POST':
             return 405, {'error': 'Метод не разрешён'}
@@ -107,7 +125,9 @@ def handle(command, path, payload, settings_path, provider_factory=None):
     if command == "POST":
         if not isinstance(payload, dict):
             return 400, {"error": "Нужен JSON"}
-        api_key = (payload.get("api_key") or "").strip()
+        if not isinstance(payload.get("api_key"),str) or any(not isinstance(payload[k],str) for k in ("model","base_url") if k in payload):
+            return 400, {"error":"Проверьте поля подключения"}
+        api_key = payload["api_key"].strip()
         if not api_key:
             return 200, clear(settings_path)
         try:

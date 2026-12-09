@@ -105,6 +105,21 @@ class LeadWorkspace:
                        (ident, 'manual_create', stamp, encode({'channels':channels(facts)})))
         return self.get(ident)
 
+    def import_dialog(self, item):
+        """Materialize an observed history entry once, even under concurrent edits."""
+        ident = str(uuid.uuid5(uuid.NAMESPACE_URL, 'repustar/dialog/' + item['id']))
+        stamp = now()
+        facts = dict(item['facts'], key=ident, dialog_origin=item['id'])
+        with self.connection() as db:
+            added = db.execute('INSERT OR IGNORE INTO workspace_leads(id,provider,point_key,created_at,updated_at) VALUES(?,?,?,?,?)',
+                               (ident, 'manual', ident, stamp, stamp)).rowcount
+            if added:
+                db.execute('INSERT INTO workspace_occurrences VALUES(?,?,?,?,?)',
+                           (ident, 'manual:' + ident, stamp, encode(facts), encode({'origin':'dialog_history'})))
+                db.execute('INSERT INTO workspace_audit(lead_id,action,at,data) VALUES(?,?,?,?)',
+                           (ident, 'dialog_import', stamp, encode({'dialog':item['id']})))
+        return ident
+
     def add_manual_test_points(self,lead_id,points):
         """Вымышленные точки на manual-карточке: тестовые occurrences с рейтингами.
         Ключи точек: point_key#2..#N; каналы и контакты карточки наследуются."""
@@ -174,7 +189,7 @@ class LeadWorkspace:
         allowed = {'status','priority','notes','draft'}
         if not isinstance(changes, dict) or not changes or set(changes)-allowed:
             raise ValueError('Unsupported lead changes')
-        if 'status' in changes and changes['status'] not in {'new','prepared','followup','client','declined','blocked'}:
+        if 'status' in changes and changes['status'] not in {'new','prepared','followup','client','declined','blocked','replied','interested','paid'}:
             raise ValueError('Invalid business status')
         if 'priority' in changes and (type(changes['priority']) is not int or not 0 <= changes['priority'] <= 3):
             raise ValueError('Invalid priority')

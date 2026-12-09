@@ -13,7 +13,7 @@ import json
 import uuid
 
 from account_cache import atomic_write
-from offer_slots import DEFAULT_THRESHOLD
+from offer_slots import DEFAULT_THRESHOLD, slot_catalog
 
 DEFAULT_TEMPLATES = [
     {
@@ -69,6 +69,7 @@ def status(settings_path):
     threshold = min(4.9, max(1.0, threshold))
     return {
         "rating_bad_below": threshold,
+        "slots": slot_catalog(),
         "templates": _norm_templates(data.get("templates")),
     }
 
